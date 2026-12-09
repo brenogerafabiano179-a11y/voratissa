@@ -1,0 +1,87 @@
+import { useState, type ReactNode } from "react"
+import { Bell, Bot, ChevronsLeft, ChevronsRight, Clock3, Command, Menu, Plus, Search, Sparkles } from "lucide-react"
+import { office, processes } from "../data"
+import { navGroups } from "../navigation"
+import { Avatar, Badge, Button, Drawer, IconButton, Input, Toast } from "./ui"
+import { Logo } from "./Logo"
+
+export type OverlayName = "none" | "novo" | "notificacoes" | "ia" | "comandos" | "perfil"
+
+export function AppShell({ route, navigate, children }: { route: string; navigate: (route: string) => void; children: ReactNode }) {
+  const [collapsed, setCollapsed] = useState(false)
+  const [overlay, setOverlay] = useState<OverlayName>("none")
+  const [toast, setToast] = useState("")
+  const notify = (message: string) => { setToast(message); window.setTimeout(() => setToast(""), 2500) }
+  const go = (to: string) => { navigate(to); setOverlay("none") }
+
+  return <div className={`app-shell ${collapsed ? "sidebar-collapsed" : ""}`}>
+    <aside className="sidebar">
+      <div className="sidebar-logo"><Logo compact={collapsed} /><IconButton label={collapsed ? "Expandir menu" : "Recolher menu"} onClick={() => setCollapsed(!collapsed)}>{collapsed ? <ChevronsRight size={18} /> : <ChevronsLeft size={18} />}</IconButton></div>
+      <nav>
+        {navGroups.map((group) => <div className="nav-group" key={group.label}>
+          {!collapsed && <span className="nav-label">{group.label}</span>}
+          {group.items.map(([label, path, NavIcon]) => <button title={String(label)} key={String(path)} className={route === path ? "active" : ""} onClick={() => navigate(String(path))}><NavIcon size={19} /><span>{label}</span></button>)}
+        </div>)}
+      </nav>
+      <div className="sidebar-bottom">
+        <button onClick={() => navigate("ajuda")}><Command size={19} /><span>Central de Ajuda</span></button>
+        {!collapsed && <div className="plan-mini"><span>{office.plan}</span><div><i /></div><small>68% do armazenamento</small></div>}
+      </div>
+    </aside>
+
+    <div className="main-area">
+      <header className="topbar">
+        <div className="mobile-menu"><Menu size={20} /></div>
+        <button className="global-search" onClick={() => setOverlay("comandos")}><Search size={18} /><span>Buscar processos, clientes ou ações...</span><kbd>⌘ K</kbd></button>
+        <div className="top-actions">
+          <div className="timer"><span className="pulse" /><Clock3 size={17} /><span>00:42:18</span><small>João × Banco Litorâneo</small></div>
+          <Button variant="primary" icon={<Plus size={18} />} onClick={() => setOverlay("novo")}>Novo</Button>
+          <IconButton label="Notificações" onClick={() => setOverlay("notificacoes")} className="has-dot"><Bell size={20} /></IconButton>
+          <button className="profile-button" onClick={() => setOverlay("perfil")}><Avatar initials="MA" small /><span><strong>Mariana Alves</strong><small>Sócia</small></span></button>
+        </div>
+      </header>
+      <main className="content">{children}</main>
+    </div>
+
+    <button className="ai-fab" onClick={() => setOverlay("ia")}><Sparkles size={20} /><span>Voratissa IA</span></button>
+
+    {overlay === "novo" && <Drawer title="Criar novo" onClose={() => setOverlay("none")}>
+      <p className="drawer-intro">Comece uma nova atividade. A IA preencherá os dados disponíveis.</p>
+      <div className="action-list">{[
+        ["Processo", "novo-processo"], ["Cliente", "clientes"], ["Prazo", "agenda"], ["Tarefa", "tarefas"], ["Documento", "documentos"], ["Cobrança", "financeiro"],
+      ].map(([label, path]) => <button key={label} onClick={() => go(path)}><Plus size={18} /><span><strong>{label}</strong><small>Criar {label.toLowerCase()} e vincular informações</small></span></button>)}</div>
+    </Drawer>}
+
+    {overlay === "notificacoes" && <Drawer title="Notificações" onClose={() => setOverlay("none")}>
+      <div className="notification-filter"><Badge tone="gold">3 novas</Badge><Button variant="ghost" onClick={() => notify("Notificações marcadas como lidas")}>Marcar todas como lidas</Button></div>
+      <div className="notification-list">
+        <button onClick={() => go("publicacoes")}><span className="notif-icon danger"><LandmarkIcon /></span><span><strong>Nova publicação urgente</strong><small>Processo 0018452-09.2024 · há 8 min</small></span></button>
+        <button onClick={() => go("agenda")}><span className="notif-icon warning"><Clock3 size={18} /></span><span><strong>Prazo vence em 3 dias</strong><small>Manifestação sobre laudo pericial · há 1h</small></span></button>
+        <button onClick={() => go("financeiro")}><span className="notif-icon success"><BankIcon /></span><span><strong>Pagamento confirmado</strong><small>Metalúrgica Capixaba · R$ 4.800,00</small></span></button>
+      </div>
+    </Drawer>}
+
+    {overlay === "ia" && <Drawer title="Assistente Voratissa IA" onClose={() => setOverlay("none")} wide>
+      <div className="ia-tabs"><button className="active">IA Executora</button><button>IA de Suporte</button></div>
+      <div className="ai-welcome"><div className="ai-orb"><Bot size={28} /></div><h3>Como posso agilizar seu trabalho?</h3><p>Posso analisar processos, criar prazos, revisar contratos e executar ações com sua confirmação.</p></div>
+      <div className="prompt-chips"><button onClick={() => go("ia")}>Resumir processo principal</button><button onClick={() => notify("Minuta iniciada pela IA")}>Redigir contestação</button><button onClick={() => notify("Agenda analisada")}>Organizar minha semana</button></div>
+      <div className="ai-input"><Input placeholder="Diga o que você precisa..." /><IconButton label="Enviar"><Sparkles size={18} /></IconButton></div>
+    </Drawer>}
+
+    {overlay === "comandos" && <div className="command-overlay" onMouseDown={() => setOverlay("none")}><div className="command" onMouseDown={(e) => e.stopPropagation()}>
+      <div className="command-input"><Search size={20} /><input autoFocus placeholder="Digite um comando ou busque no Voratissa..." /><kbd>ESC</kbd></div>
+      <div className="command-section"><span>Sugestões</span>{processes.slice(0, 3).map((p) => <button key={p.number} onClick={() => go(p.number === processes[0].number ? "processo" : "processos")}><ScaleIcon /><span><strong>{p.number}</strong><small>{p.client} × {p.other}</small></span></button>)}</div>
+      <div className="command-section"><span>Ações rápidas</span><button onClick={() => go("novo-processo")}><Plus size={18} />Cadastrar novo processo</button><button onClick={() => go("calculos")}><Command size={18} />Calcular atualização monetária</button></div>
+    </div></div>}
+
+    {overlay === "perfil" && <Drawer title="Sua conta" onClose={() => setOverlay("none")}>
+      <div className="profile-summary"><Avatar initials="MA" /><div><strong>Mariana Alves</strong><span>OAB/ES 12.345</span><small>{office.name}</small></div></div>
+      <div className="action-list"><button onClick={() => go("configuracoes")}><span><strong>Preferências</strong><small>Aparência e notificações</small></span></button><button onClick={() => go("login")}><span><strong>Sair com segurança</strong><small>Encerrar esta sessão</small></span></button></div>
+    </Drawer>}
+    {toast && <Toast message={toast} />}
+  </div>
+}
+
+function LandmarkIcon() { return <span>§</span> }
+function BankIcon() { return <span>R$</span> }
+function ScaleIcon() { return <span className="command-symbol">§</span> }
