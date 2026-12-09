@@ -9,6 +9,7 @@ import { CalculationsPage, DocumentsPage, FinancePage } from "./pages/OfficePage
 import { BusinessPage, ReportsPage } from "./pages/InsightsPages"
 import { AdminPage } from "./pages/AdminPages"
 import { AiPage, HelpPage } from "./pages/SupportPages"
+import { DiligencesPage, GrowthfyAdminPage, HearingsPage, JudicialValuesPage, KnowledgePage, MeetingsPage } from "./pages/Extensions"
 
 export default function App() {
   const [route, setRoute] = useState("inicio")
@@ -34,6 +35,12 @@ export default function App() {
       case "empresarial": return <BusinessPage />
       case "ajuda": return <HelpPage navigate={setRoute} />
       case "ia": return <AiPage />
+      case "valores": return <JudicialValuesPage />
+      case "audiencias": return <HearingsPage />
+      case "diligencias": return <DiligencesPage />
+      case "reunioes": return <MeetingsPage />
+      case "conhecimento": return <KnowledgePage />
+      case "growthfy": return <GrowthfyAdminPage />
       case "equipe": case "seguranca": case "integracoes": case "api": case "configuracoes": case "plano": return <AdminPage route={route} navigate={setRoute} />
       default: return <HomePage navigate={setRoute} />
     }

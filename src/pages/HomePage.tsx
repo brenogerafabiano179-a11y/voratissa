@@ -1,6 +1,7 @@
 import { ArrowUpRight, CalendarClock, ChevronRight, Clock3, CircleDollarSign, FileWarning, Scale, Sparkles, UsersRound } from "lucide-react"
 import { Badge, Button, Card, PageTitle, Progress, SectionHeading } from "../components/ui"
 import { mainProcess } from "../data"
+import { OnboardingChecklist } from "./Extensions"
 
 export function HomePage({ navigate }: { navigate: (route: string) => void }) {
   const kpis = [
@@ -13,6 +14,7 @@ export function HomePage({ navigate }: { navigate: (route: string) => void }) {
   return <div className="page">
     <PageTitle title="Bom dia, Mariana" subtitle="Terça-feira, 08 de dezembro de 2026 · Vitória/ES" action={<Button onClick={() => navigate("agenda")}>Ver agenda completa <ChevronRight size={17} /></Button>} />
     <Card className="priority-banner"><div className="priority-icon"><Sparkles size={22} /></div><div><span>Prioridades de hoje · geradas pela IA</span><h2>Você tem 2 prazos críticos e uma audiência às 14h30.</h2><p>Recomendo revisar a contestação de João Henrique antes das 11h. O prazo considera o recesso forense.</p></div><Button variant="primary" onClick={() => navigate("ia")}>Organizar meu dia</Button></Card>
+    <OnboardingChecklist navigate={navigate} />
     <div className="kpi-grid">{kpis.map(([label, value, note, tone, Icon]) => <Card key={label} className="kpi-card" onClick={() => navigate(label.includes("Recebido") || label.includes("Honorários") ? "financeiro" : label.includes("Publicações") ? "publicacoes" : "agenda")}><div className={`kpi-icon ${tone}`}><Icon size={20} /></div><span>{label}</span><strong>{value}</strong><small>{note}</small></Card>)}</div>
     <div className="dashboard-grid">
       <Card className="today-card"><SectionHeading title="Agenda de hoje" action={<Badge tone="info">5 compromissos</Badge>} /><div className="timeline">

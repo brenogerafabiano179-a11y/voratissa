@@ -1,11 +1,15 @@
-import { useState, type ReactNode } from "react"
+import { useEffect, useState, type ReactNode } from "react"
+import { Keyboard, Megaphone, Moon, Sun } from "lucide-react"
+import { AiConversation, ChangelogContent, ShortcutsContent } from "../pages/Extensions"
+import { useTheme } from "../theme"
+import { Modal } from "./ui"
 import { Bell, Bot, ChevronsLeft, ChevronsRight, Clock3, Command, Menu, Plus, Search, Sparkles } from "lucide-react"
 import { office, processes } from "../data"
 import { navGroups } from "../navigation"
 import { Avatar, Badge, Button, Drawer, IconButton, Input, Toast } from "./ui"
 import { Logo } from "./Logo"
 
-export type OverlayName = "none" | "novo" | "notificacoes" | "ia" | "comandos" | "perfil"
+export type OverlayName = "none" | "novo" | "notificacoes" | "ia" | "comandos" | "perfil" | "novidades" | "atalhos"
 
 export function AppShell({ route, navigate, children }: { route: string; navigate: (route: string) => void; children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false)
@@ -13,6 +17,22 @@ export function AppShell({ route, navigate, children }: { route: string; navigat
   const [toast, setToast] = useState("")
   const notify = (message: string) => { setToast(message); window.setTimeout(() => setToast(""), 2500) }
   const go = (to: string) => { navigate(to); setOverlay("none") }
+  const [theme, setTheme] = useTheme()
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setOverlay("comandos"); return }
+      if (e.key === "Escape") { setOverlay("none"); return }
+      if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || el.isContentEditable)) return
+      if (e.metaKey || e.ctrlKey || e.altKey) return
+      if (e.key === "?") setOverlay("atalhos")
+      else if (e.key.toLowerCase() === "n") setOverlay("novo")
+      else if (e.key.toLowerCase() === "i") setOverlay("ia")
+      else if (e.key.toLowerCase() === "t") setTheme(document.documentElement.dataset.vtheme === "escuro" ? "claro" : "escuro")
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [setTheme])
 
   return <div className={`app-shell ${collapsed ? "sidebar-collapsed" : ""}`}>
     <aside className="sidebar">
@@ -36,6 +56,7 @@ export function AppShell({ route, navigate, children }: { route: string; navigat
         <div className="top-actions">
           <div className="timer"><span className="pulse" /><Clock3 size={17} /><span>00:42:18</span><small>João × Banco Litorâneo</small></div>
           <Button variant="primary" icon={<Plus size={18} />} onClick={() => setOverlay("novo")}>Novo</Button>
+          <IconButton label="Novidades" onClick={() => setOverlay("novidades")} className="has-dot"><Megaphone size={19} /></IconButton><IconButton label={theme === "escuro" ? "Tema claro" : "Tema escuro"} onClick={() => setTheme(theme === "escuro" ? "claro" : "escuro")}>{theme === "escuro" ? <Sun size={19} /> : <Moon size={19} />}</IconButton><IconButton label="Atalhos de teclado (?)" onClick={() => setOverlay("atalhos")}><Keyboard size={19} /></IconButton>
           <IconButton label="Notificações" onClick={() => setOverlay("notificacoes")} className="has-dot"><Bell size={20} /></IconButton>
           <button className="profile-button" onClick={() => setOverlay("perfil")}><Avatar initials="MA" small /><span><strong>Mariana Alves</strong><small>Sócia</small></span></button>
         </div>
@@ -63,7 +84,7 @@ export function AppShell({ route, navigate, children }: { route: string; navigat
 
     {overlay === "ia" && <Drawer title="Assistente Voratissa IA" onClose={() => setOverlay("none")} wide>
       <div className="ia-tabs"><button className="active">IA Executora</button><button>IA de Suporte</button></div>
-      <div className="ai-welcome"><div className="ai-orb"><Bot size={28} /></div><h3>Como posso agilizar seu trabalho?</h3><p>Posso analisar processos, criar prazos, revisar contratos e executar ações com sua confirmação.</p></div>
+      <AiConversation />
       <div className="prompt-chips"><button onClick={() => go("ia")}>Resumir processo principal</button><button onClick={() => notify("Minuta iniciada pela IA")}>Redigir contestação</button><button onClick={() => notify("Agenda analisada")}>Organizar minha semana</button></div>
       <div className="ai-input"><Input placeholder="Diga o que você precisa..." /><IconButton label="Enviar"><Sparkles size={18} /></IconButton></div>
     </Drawer>}
@@ -76,8 +97,10 @@ export function AppShell({ route, navigate, children }: { route: string; navigat
 
     {overlay === "perfil" && <Drawer title="Sua conta" onClose={() => setOverlay("none")}>
       <div className="profile-summary"><Avatar initials="MA" /><div><strong>Mariana Alves</strong><span>OAB/ES 12.345</span><small>{office.name}</small></div></div>
-      <div className="action-list"><button onClick={() => go("configuracoes")}><span><strong>Preferências</strong><small>Aparência e notificações</small></span></button><button onClick={() => go("login")}><span><strong>Sair com segurança</strong><small>Encerrar esta sessão</small></span></button></div>
+      <div className="action-list"><button onClick={() => go("configuracoes")}><span><strong>Preferências</strong><small>Aparência e notificações</small></span></button><button onClick={() => go("growthfy")}><span><strong>Painel Growthfy</strong><small>Área interna: assinaturas, MRR e saúde dos clientes</small></span></button><button onClick={() => go("login")}><span><strong>Sair com segurança</strong><small>Encerrar esta sessão</small></span></button></div>
     </Drawer>}
+    {overlay === "novidades" && <Drawer title="Novidades do Voratissa" onClose={() => setOverlay("none")}><ChangelogContent /></Drawer>}
+    {overlay === "atalhos" && <Modal title="Atalhos de teclado" onClose={() => setOverlay("none")}><ShortcutsContent /></Modal>}
     {toast && <Toast message={toast} />}
   </div>
 }

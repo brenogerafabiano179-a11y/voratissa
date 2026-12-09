@@ -2,6 +2,8 @@ import { useState } from "react"
 import { Activity, AlertTriangle, Braces, ArrowRight, Building2, Check, ChevronRight, Cloud, Copy, CreditCard, DatabaseBackup, Eye, FileKey, Fingerprint, Globe2, KeyRound, LockKeyhole, MessageCircle, MoreHorizontal, Paintbrush, Plug, Plus, RotateCcw, Search, ServerCog, Settings, ShieldCheck, Smartphone, Trash2, UsersRound, Webhook } from "lucide-react"
 import { Avatar, Badge, Button, Card, EmptyState, Input, PageTitle, Progress, SectionHeading, Select, Table, Tabs, Toast } from "../components/ui"
 import { people } from "../data"
+import { AppearanceTab, CustomFieldsTab } from "./Extensions"
+import { useTheme } from "../theme"
 
 export function AdminPage({route,navigate}:{route:string;navigate:(r:string)=>void}) {
   if(route==="equipe") return <TeamPage/>
@@ -44,11 +46,13 @@ function ScaleIcon(){return <span className="integration-symbol">§</span>}
 
 function SettingsPage(){
   const [tab,setTab]=useState("Escritório")
-  return <div className="page"><PageTitle title="Configurações" subtitle="Preferências do escritório e da sua conta" action={<Button variant="primary">Salvar alterações</Button>}/><Tabs items={["Escritório","White-label","Feriados","Mensagens","Notificações"]} active={tab} onChange={setTab}/>
+  const [theme,setTheme]=useTheme()
+  return <div className="page"><PageTitle title="Configurações" subtitle="Preferências do escritório e da sua conta" action={<Button variant="primary">Salvar alterações</Button>}/><Tabs items={["Escritório","White-label","Feriados","Mensagens","Notificações","Campos personalizados","Aparência"]} active={tab} onChange={setTab}/>
     {tab==="Escritório"&&<Card><SectionHeading title="Dados do escritório"/><div className="form-grid"><Input label="Razão social" defaultValue="Alves, Costa & Martins Advocacia"/><Input label="CNPJ" defaultValue="42.186.550/0001-07"/><Input label="OAB Sociedade" defaultValue="OAB/ES 2.184"/><Input label="Telefone" defaultValue="(27) 3200-4810"/><Input label="E-mail" defaultValue="contato@acmadv.com.br"/><Input label="Cidade / UF" defaultValue="Vitória / ES"/></div></Card>}
     {tab==="White-label"&&<div className="settings-grid"><Card><SectionHeading title="Identidade visual"/><div className="brand-upload"><div className="logo-preview">ACM</div><div><strong>Logo principal</strong><Button>Alterar</Button></div></div><Input label="Cor principal" defaultValue="#0F1B33"/><Input label="Cor de destaque" defaultValue="#C9A14A"/></Card><Card><SectionHeading title="Domínio personalizado"/><Input label="Endereço do portal" defaultValue="portal.acmadv.com.br"/><Badge tone="success">DNS verificado · SSL ativo</Badge></Card></div>}
     {tab==="Feriados"&&<Card><SectionHeading title="Feriados locais e forenses" action={<Button>Adicionar feriado</Button>}/><Table headers={["Data","Feriado","Abrangência","Aplicar em prazos"]} rows={[["13/04/2027","Aniversário de Vitória","Vitória/ES",<input type="checkbox" defaultChecked/>],["23/05/2027","Colonização do solo espírito-santense","Espírito Santo",<input type="checkbox" defaultChecked/>],["20/12–06/01","Recesso forense","Nacional",<input type="checkbox" defaultChecked/>]]}/></Card>}
     {tab==="Mensagens"&&<Card><SectionHeading title="Modelos de mensagem"/>{["Atualização processual","Solicitação de documentos","Lembrete de pagamento","Confirmação de audiência"].map(x=><button className="template-row"><MessageCircle size={18}/><div><strong>{x}</strong><span>WhatsApp e e-mail · atualizado em 02/12/2026</span></div><ChevronRight size={17}/></button>)}</Card>}
+    {tab==="Campos personalizados"&&<CustomFieldsTab/>}{tab==="Aparência"&&<AppearanceTab theme={theme} setTheme={setTheme}/>}
     {tab==="Notificações"&&<Card><SectionHeading title="Preferências de notificação"/>{["Novas publicações e intimações","Prazos próximos do vencimento","Mensagens de clientes","Pagamentos e inadimplência","Atividades da equipe"].map((x,i)=><div className="notification-setting"><span>{x}</span><label><input type="checkbox" defaultChecked/>E-mail</label><label><input type="checkbox" defaultChecked={i<3}/>Push</label><label><input type="checkbox" defaultChecked={i<2}/>WhatsApp</label></div>)}</Card>}</div>
 }
 

@@ -1,4 +1,12 @@
-import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from "react"
+import { useEffect, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from "react"
+
+function useEsc(onClose: () => void) {
+  useEffect(() => {
+    const on = (e: KeyboardEvent) => { if (e.key === "Escape") onClose() }
+    window.addEventListener("keydown", on)
+    return () => window.removeEventListener("keydown", on)
+  }, [onClose])
+}
 import { Check, ChevronDown, X } from "lucide-react"
 
 export function PageTitle({ title, subtitle, action }: { title: string; subtitle?: string; action?: ReactNode }) {
@@ -38,10 +46,12 @@ export function Tabs({ items, active, onChange }: { items: string[]; active: str
 }
 
 export function Modal({ title, children, onClose, wide = false }: { title: string; children: ReactNode; onClose: () => void; wide?: boolean }) {
+  useEsc(onClose)
   return <div className="overlay" onMouseDown={onClose}><div className={`modal ${wide ? "modal-wide" : ""}`} onMouseDown={(e) => e.stopPropagation()}><div className="modal-head"><h2>{title}</h2><IconButton label="Fechar" onClick={onClose}><X size={20} /></IconButton></div>{children}</div></div>
 }
 
 export function Drawer({ title, children, onClose, wide = false }: { title: string; children: ReactNode; onClose: () => void; wide?: boolean }) {
+  useEsc(onClose)
   return <div className="overlay" onMouseDown={onClose}><aside className={`drawer ${wide ? "drawer-wide" : ""}`} onMouseDown={(e) => e.stopPropagation()}><div className="modal-head"><h2>{title}</h2><IconButton label="Fechar" onClick={onClose}><X size={20} /></IconButton></div>{children}</aside></div>
 }
 
