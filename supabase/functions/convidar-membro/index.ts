@@ -56,7 +56,7 @@ Deno.serve(async (req) => {
     return json({ erro: "falhou" }, 500);
   }
 
-  const redirectTo = `${Deno.env.get("APP_URL") ?? "https://voratissa.com"}/definir-senha`;
+  const redirectTo = `${Deno.env.get("APP_URL") ?? "https://voratissa.vercel.app"}/definir-senha`;
   const { data: convidado, error: erroAuth } = await supabase.auth.admin.inviteUserByEmail(email, { redirectTo, data: { nome } });
 
   let userId = convidado?.user?.id;

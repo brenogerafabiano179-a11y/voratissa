@@ -44,7 +44,7 @@ export function Inicio({ navigate }: { navigate: (r: string) => void }) {
   return <div className="page">
     <PageTitle title={`${saudacao()}, ${eu.primeiroNome}`} subtitle={hojeExtenso() + (eu.cidade ? ` · ${eu.cidade}` : "")} action={<Button onClick={() => navigate("agenda")}>Ver agenda completa <ChevronRight size={17} /></Button>} />
     {feitos < passos.length && <Card className="x-onboarding">
-      <div className="x-onboarding-head"><div><span className="x-eyebrow">Primeiros passos</span><h2>Seu escritório está {Math.round((feitos / passos.length) * 100)}% configurado</h2><p className="x-muted">Complete os passos para começar a usar o Voratissa no dia a dia.</p></div></div>
+      <div className="x-onboarding-head"><div><span className="x-eyebrow">Primeiros passos</span><h2>Seu escritório está {Math.round((feitos / passos.length) * 100)}% configurado</h2><p className="x-muted">Complete os passos para começar a usar o DireitoGest no dia a dia.</p></div></div>
       <div className="x-check-list">{passos.map(([t, ok, rota]) => <button key={t} className={`x-check ${ok ? "done" : ""}`} onClick={() => navigate(rota)}>{ok ? <CheckCircle2 size={17} /> : <Circle size={17} />}<span>{t}</span>{!ok && <ChevronRight size={15} />}</button>)}</div>
     </Card>}
     <div className="kpi-grid">{kpis.map(([label, value, note, tone, Icon, rota]) => <Card key={label} className="kpi-card" onClick={() => navigate(rota)}><div className={`kpi-icon ${tone}`}><Icon size={20} /></div><span>{label}</span><strong>{painel.carregando ? "…" : value}</strong><small>{note}</small></Card>)}</div>
@@ -248,7 +248,7 @@ export function ListaPrazos({ filtro, processoId, embutido = true }: { filtro?: 
     <PaginaLista embutido={embutido} titulo="Prazos" subtitulo="O vencimento é calculado sozinho: dias úteis, feriados e recesso forense (20/12 a 20/01)." tabela="prazos"
       select="*, processo:processos(numero_cnj, titulo), responsavel:usuarios!prazos_responsavel_id_fkey(nome)" ordem={{ coluna: "data_fim", asc: true }} filtro={filtro} nomeItem="prazo" chaveRecarga={recarga}
       extrasGravar={(v) => ({ ...(processoId ? { processo_id: processoId } : {}), calculado_automaticamente: Boolean(v.data_inicio && v.dias), criado_por: usuarioId, responsavel_id: v.responsavel_id ?? usuarioId })}
-      vazio={{ titulo: "Nenhum prazo cadastrado", texto: "Informe a data da intimação e a quantidade de dias. O Voratissa calcula o vencimento e avisa a equipe antes." }}
+      vazio={{ titulo: "Nenhum prazo cadastrado", texto: "Informe a data da intimação e a quantidade de dias. O DireitoGest calcula o vencimento e avisa a equipe antes." }}
       filtrosRapidos={[{ rotulo: "Em aberto", teste: (l) => l.status === "aberto" }, { rotulo: "Concluídos", teste: (l) => l.status === "concluido" }, { rotulo: "Todos", teste: () => true }]}
       colunas={[
         { rotulo: "Prazo", render: (l) => <div><strong>{l.titulo}</strong>{!processoId && <><br /><small className="x-muted">{l.processo?.numero_cnj ?? l.processo?.titulo ?? "Sem processo"}</small></>}</div>, busca: (l) => `${l.titulo} ${l.processo?.numero_cnj ?? ""}` },

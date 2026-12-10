@@ -195,7 +195,7 @@ kbd { padding: 2px 7px; border: 1px solid #d7d8dc; border-radius: 5px; backgroun
 /* Auth and onboarding */
 .auth-page { min-height: 100vh; display: grid; grid-template-columns: 47% 53%; background: #fff; }
 .auth-brand { position: relative; display: flex; flex-direction: column; padding: 44px 7vw; color: #fff; background: radial-gradient(circle at 15% 82%, #26395e 0, transparent 33%), var(--navy); overflow: hidden; }
-.auth-brand:after { content: "V"; position: absolute; right: -4vw; bottom: -14vw; color: rgba(255,255,255,.025); font: 700 38vw/.8 "Fraunces"; }
+.auth-brand:after { content: "§"; position: absolute; right: -4vw; bottom: -14vw; color: rgba(255,255,255,.025); font: 700 38vw/.8 "Fraunces"; }
 .auth-quote { position: relative; z-index: 1; margin: auto 0; max-width: 520px; }
 .auth-quote > span { color: var(--gold); font: 700 70px/1 "Fraunces"; }
 .auth-quote h1 { font: 600 38px/1.25 "Fraunces", serif; }

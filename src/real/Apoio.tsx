@@ -18,7 +18,7 @@ const topicos: [string, [string, string][]][] = [
   ]],
   ["Processos e prazos", [
     ["Como cadastro um processo?", "Em Processos → Novo processo. Informe o número CNJ, o cliente e a parte contrária. O sistema verifica conflito de interesses com os nomes já cadastrados."],
-    ["Como o prazo é calculado?", "Ao cadastrar um prazo, informe a data da intimação e a quantidade de dias. O Voratissa conta só dias úteis, pula feriados nacionais, estaduais e o recesso forense (20/12 a 20/01), e cria um prazo interno 2 dias úteis antes."],
+    ["Como o prazo é calculado?", "Ao cadastrar um prazo, informe a data da intimação e a quantidade de dias. O DireitoGest conta só dias úteis, pula feriados nacionais, estaduais e o recesso forense (20/12 a 20/01), e cria um prazo interno 2 dias úteis antes."],
     ["O que é processo sigiloso?", "Marque “Processo sigiloso” no cadastro. Só quem está vinculado ao processo e os sócios conseguem vê-lo."],
   ]],
   ["Financeiro", [
@@ -33,7 +33,7 @@ const topicos: [string, [string, string][]][] = [
 export function Ajuda() {
   const [aberto, setAberto] = useState<string | null>(null)
   return <div className="page">
-    <PageTitle title="Central de Ajuda" subtitle="Respostas rápidas sobre o uso do Voratissa" />
+    <PageTitle title="Central de Ajuda" subtitle="Respostas rápidas sobre o uso do DireitoGest" />
     <div style={{ display: "grid", gap: 16 }}>{topicos.map(([titulo, perguntas]) => <Card key={titulo}><SectionHeading title={titulo} />
       {perguntas.map(([p, r]) => <div key={p} style={{ borderTop: "1px solid var(--border)", padding: "12px 0" }}>
         <button onClick={() => setAberto(aberto === p ? null : p)} style={{ display: "flex", alignItems: "center", gap: 8, width: "100%", border: 0, background: "transparent", textAlign: "left", fontWeight: 600 }}><BookOpen size={16} />{p}<ChevronRight size={16} style={{ marginLeft: "auto", transform: aberto === p ? "rotate(90deg)" : undefined }} /></button>

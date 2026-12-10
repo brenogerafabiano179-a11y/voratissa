@@ -73,7 +73,7 @@ export function AppShell({ route, navigate, children }: { route: string; navigat
       <main className="content">{children}</main>
     </div>
 
-    <button className="ai-fab" onClick={() => setOverlay("ia")}><Sparkles size={20} /><span>Voratissa IA</span></button>
+    <button className="ai-fab" onClick={() => setOverlay("ia")}><Sparkles size={20} /><span>DireitoGest IA</span></button>
 
     {overlay === "novo" && <Drawer title="Criar novo" onClose={() => setOverlay("none")}>
       <p className="drawer-intro">Comece uma nova atividade. A IA preencherá os dados disponíveis.</p>
@@ -88,8 +88,8 @@ export function AppShell({ route, navigate, children }: { route: string; navigat
         : <div className="notification-list">{notifs.lista.map((n) => <button key={n.id} onClick={() => { notifs.ler(n.id); if (n.link) go(String(n.link).replace(/^\//, "")) }} style={{ opacity: n.lida ? 0.6 : 1 }}><span className="notif-icon warning"><Bell size={16} /></span><span><strong>{n.titulo}</strong><small>{n.corpo ? `${n.corpo} · ` : ""}{tempoRelativo(n.created_at)}</small></span></button>)}</div>}
     </Drawer>}
 
-    {overlay === "ia" && <Drawer title="Assistente Voratissa IA" onClose={() => setOverlay("none")} wide>
-      <p className="drawer-intro">A inteligência artificial do Voratissa está em ativação. Em breve ela vai resumir processos, sugerir prazos a partir das publicações e redigir peças com os seus modelos.</p>
+    {overlay === "ia" && <Drawer title="Assistente DireitoGest IA" onClose={() => setOverlay("none")} wide>
+      <p className="drawer-intro">A inteligência artificial do DireitoGest está em ativação. Em breve ela vai resumir processos, sugerir prazos a partir das publicações e redigir peças com os seus modelos.</p>
       <Badge tone="gold">Em ativação</Badge>
     </Drawer>}
 
@@ -98,10 +98,10 @@ export function AppShell({ route, navigate, children }: { route: string; navigat
       <div className="profile-summary"><Avatar initials={eu.iniciais} /><div><strong>{eu.nome}</strong><span>{eu.oab}</span><small>{eu.escritorio}</small></div></div>
       <div className="action-list"><button onClick={() => go("configuracoes")}><span><strong>Preferências</strong><small>Aparência e notificações</small></span></button>{perfil?.is_platform_staff && <button onClick={() => go("growthfy")}><span><strong>Painel Growthfy</strong><small>Área interna: assinaturas, MRR e saúde dos clientes</small></span></button>}<button onClick={encerrar}><span><strong>Sair com segurança</strong><small>Encerrar esta sessão</small></span></button></div>
     </Drawer>}
-    {overlay === "novidades" && <Drawer title="Novidades do Voratissa" onClose={() => setOverlay("none")}><div className="x-changelog">{[
-      ["Dezembro de 2026", "Lançamento do Voratissa", "Processos, prazos com cálculo automático de dias úteis e recesso, agenda, tarefas, clientes, funil de captação, documentos, financeiro e relatórios."],
+    {overlay === "novidades" && <Drawer title="Novidades do DireitoGest" onClose={() => setOverlay("none")}><div className="x-changelog">{[
+      ["Dezembro de 2026", "Lançamento do DireitoGest", "Processos, prazos com cálculo automático de dias úteis e recesso, agenda, tarefas, clientes, funil de captação, documentos, financeiro e relatórios."],
       ["Em breve", "Captura automática pela OAB", "Publicações e andamentos dos tribunais entrando sozinhos."],
-      ["Em breve", "Voratissa IA", "Resumo de processos, sugestão de prazos e redação de peças."],
+      ["Em breve", "DireitoGest IA", "Resumo de processos, sugestão de prazos e redação de peças."],
       ["Em breve", "WhatsApp e portal do cliente", "Atendimento e acompanhamento do caso pelo cliente."],
     ].map(([d, t, x]) => <div key={t}><Badge tone="gold">{d}</Badge><strong>{t}</strong><p>{x}</p></div>)}</div></Drawer>}
     {overlay === "atalhos" && <Modal title="Atalhos de teclado" onClose={() => setOverlay("none")}><ShortcutsContent /></Modal>}

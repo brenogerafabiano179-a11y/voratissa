@@ -60,7 +60,7 @@ function FormEntrar({ irPara }: { irPara: Ir }) {
     <div className="form-row"><span /><button type="button" className="text-link" onClick={() => irPara("recuperar")}>Esqueci minha senha</button></div>
     <Erro texto={erro} />
     <Button variant="primary" type="submit" disabled={enviando}>{enviando ? "Entrando..." : <>Entrar <ArrowRight size={18} /></>}</Button>
-    <p className="signup">Ainda não usa o Voratissa? <button type="button" onClick={() => irPara("cadastro")}>Teste grátis por 7 dias</button></p>
+    <p className="signup">Ainda não usa o DireitoGest? <button type="button" onClick={() => irPara("cadastro")}>Teste grátis por 7 dias</button></p>
   </form>
 }
 
@@ -180,5 +180,5 @@ export function CarregandoPage() {
 
 /** Login válido, mas sem escritório ativo (acesso removido ou teste encerrado). */
 export function SemAcessoPage({ motivo }: { motivo: string }) {
-  return <div className="auth-loading"><Logo /><h2>{motivo}</h2><p>Fale com o sócio do seu escritório ou com o suporte do Voratissa.</p><Button onClick={() => supabase.auth.signOut()}>Sair</Button></div>
+  return <div className="auth-loading"><Logo /><h2>{motivo}</h2><p>Fale com o sócio do seu escritório ou com o suporte do DireitoGest.</p><Button onClick={() => supabase.auth.signOut()}>Sair</Button></div>
 }

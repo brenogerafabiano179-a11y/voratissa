@@ -100,7 +100,7 @@ const catalogo: [string, string, string][] = [
 export function Integracoes() {
   const integ = useConsulta<Linha[]>(() => db.from("integracoes").select("tipo, status, updated_at"), [])
   return <div className="page">
-    <PageTitle title="Integrações" subtitle="Conecte o Voratissa às ferramentas do escritório" />
+    <PageTitle title="Integrações" subtitle="Conecte o DireitoGest às ferramentas do escritório" />
     <div className="integration-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(260px,1fr))", gap: 14 }}>{catalogo.map(([tipo, nome, desc]) => {
       const i = (integ.dados ?? []).find((x) => x.tipo === tipo)
       return <Card key={tipo}><Plug size={22} /><h3 style={{ marginTop: 10 }}>{nome}</h3><p className="x-muted" style={{ margin: "6px 0 12px" }}>{desc}</p>{i?.status === "conectado" ? <Badge tone="success">Conectado</Badge> : <Badge tone="gold">Em ativação</Badge>}</Card>
@@ -187,7 +187,7 @@ export function PainelGrowthfy() {
   const d = p.dados ?? {}
   const esc = (d.escritorios ?? []) as Linha[]
   return <div className="page">
-    <PageTitle title="Painel Growthfy" subtitle="Todos os escritórios que usam o Voratissa" />
+    <PageTitle title="Painel Growthfy" subtitle="Todos os escritórios que usam o DireitoGest" />
     <div className="kpi-grid">
       <Card className="kpi-card"><span>Receita mensal (MRR)</span><strong>{moeda(d.mrr)}</strong></Card>
       <Card className="kpi-card"><span>Pagantes</span><strong>{d.pagantes ?? 0}</strong></Card>
@@ -210,7 +210,7 @@ export function PainelGrowthfy() {
 /* ASSISTENTE DE IA                                                     */
 
 export function PaginaIA() {
-  return <div className="page"><PageTitle title="Voratissa IA" subtitle="Assistente que executa tarefas e tira dúvidas sobre o sistema" />
+  return <div className="page"><PageTitle title="DireitoGest IA" subtitle="Assistente que executa tarefas e tira dúvidas sobre o sistema" />
     <EmAtivacao titulo="A inteligência artificial está em ativação" texto="Em breve a IA vai resumir processos, sugerir prazos a partir das publicações, redigir peças com os modelos do escritório e responder dúvidas sobre o sistema." /></div>
 }
 
