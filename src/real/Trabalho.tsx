@@ -164,7 +164,7 @@ export function FichaProcesso({ id, navigate }: { id: string; navigate: (r: stri
   return <div className="page process-page">
     <button className="text-link" onClick={() => navigate("processos")} style={{ display: "inline-flex", alignItems: "center", gap: 6, marginBottom: 12 }}><ArrowLeft size={16} />Processos</button>
     <Card className="process-header">
-      <div><span className="process-number">{p.numero_cnj || "Sem número"}</span><h1 style={{ font: "600 24px Fraunces, serif", color: "var(--navy)" }}>{p.titulo || `${p.cliente?.nome ?? "Cliente"} × ${p.parte_contraria ?? "—"}`}</h1>
+      <div><span className="process-number">{p.numero_cnj || "Sem número"}</span><h1 style={{ font: "600 24px Fraunces, serif"}}>{p.titulo || `${p.cliente?.nome ?? "Cliente"} × ${p.parte_contraria ?? "—"}`}</h1>
         <div className="process-tags"><Badge tone={tomStatus(p.status)}>{rotuloDe(rotulos.statusProcesso, p.status)}</Badge>{p.area && <Badge tone="neutral">{p.area}</Badge>}{p.fase && <Badge tone="info">{p.fase}</Badge>}{p.sigiloso && <Badge tone="gold"><Lock size={12} /> Sigiloso</Badge>}{p.risco && <Badge tone="warning">Risco {rotuloDe(rotulos.risco, p.risco)}</Badge>}</div>
       </div>
       <Button icon={<Pencil size={16} />} onClick={() => setEditar(true)}>Editar dados</Button>

@@ -32,6 +32,9 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
       return
     }
     const { data } = await supabase.from("usuarios").select("*, escritorio:escritorios(*)").eq("id", s.user.id).maybeSingle()
+    if (data && (!data.ultimo_acesso_em || Date.now() - new Date(data.ultimo_acesso_em).getTime() > 30 * 60000)) {
+      void supabase.from("usuarios").update({ ultimo_acesso_em: new Date().toISOString() }).eq("id", s.user.id).then(() => {})
+    }
     setPerfil((data as Perfil | null) ?? null)
   }, [])
 

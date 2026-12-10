@@ -113,6 +113,7 @@ export function Formulario({ titulo, campos, inicial, onSalvar, onExcluir, onFec
   })
   const [salvando, setSalvando] = useState(false)
   const [erro, setErro] = useState("")
+  const [confirmar, setConfirmar] = useState(false)
   const mudar = (k: string, v: string | boolean) => setValores((a) => ({ ...a, [k]: v }))
 
   const salvar = async () => {
@@ -132,6 +133,7 @@ export function Formulario({ titulo, campos, inicial, onSalvar, onExcluir, onFec
   }
   const excluir = async () => {
     if (!onExcluir) return
+    if (!confirmar) { setConfirmar(true); return }
     setSalvando(true); setErro("")
     try { await onExcluir(); onFechar() } catch (e) { setErro(mensagemErro(e)) } finally { setSalvando(false) }
   }
@@ -155,10 +157,11 @@ export function Formulario({ titulo, campos, inicial, onSalvar, onExcluir, onFec
         })}
       </div>
       {children}
+      {confirmar && <p className="auth-erro" style={{ marginTop: 14 }}>A exclusão não pode ser desfeita. Clique em “Confirmar exclusão” para apagar.</p>}
       {erro && <p className="auth-erro" style={{ marginTop: 14 }}>{erro}</p>}
     </div>
     <div className="modal-actions">
-      {onExcluir ? <Button variant="danger" icon={<Trash2 size={16} />} onClick={excluir} disabled={salvando}>Excluir</Button> : <span />}
+      {onExcluir ? <Button variant="danger" icon={<Trash2 size={16} />} onClick={excluir} disabled={salvando}>{confirmar ? "Confirmar exclusão" : "Excluir"}</Button> : <span />}
       <div style={{ display: "flex", gap: 10 }}><Button onClick={onFechar}>Cancelar</Button><Button variant="primary" onClick={salvar} disabled={salvando}>{salvando ? "Salvando..." : textoSalvar}</Button></div>
     </div>
   </Modal>

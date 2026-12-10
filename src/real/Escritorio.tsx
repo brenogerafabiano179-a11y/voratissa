@@ -147,7 +147,7 @@ export function Calculos() {
         </div>
         <Button variant="primary" icon={<Calculator size={16} />} onClick={calcular} style={{ marginTop: 14 }}>Calcular vencimento</Button>
         {erro && <p className="auth-erro">{erro}</p>}
-        {resultado && <div style={{ marginTop: 16 }}><small className="x-muted">Vencimento</small><h2 style={{ font: "600 26px Fraunces, serif", color: "var(--navy)" }}>{data(resultado.fim)}</h2>
+        {resultado && <div style={{ marginTop: 16 }}><small className="x-muted">Vencimento</small><h2 style={{ font: "600 26px Fraunces, serif"}}>{data(resultado.fim)}</h2>
           {resultado.pulados.length > 0 && <><p className="x-muted" style={{ marginTop: 8 }}>Dias não contados no período:</p><ul style={{ marginTop: 6, paddingLeft: 18, maxHeight: 180, overflow: "auto" }}>{resultado.pulados.map((p, i) => <li key={i}>{data(p.dia ?? p.data)} · {p.motivo ?? p.descricao ?? ""}</li>)}</ul></>}
         </div>}
       </Card>
