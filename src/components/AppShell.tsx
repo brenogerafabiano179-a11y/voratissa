@@ -2,6 +2,8 @@ import { useEffect, useState, type ReactNode } from "react"
 import { Keyboard, Megaphone, Moon, Sun } from "lucide-react"
 import { AiConversation, ChangelogContent, ShortcutsContent } from "../pages/Extensions"
 import { useTheme } from "../theme"
+import { useIdentidade, useSessao } from "../lib/sessao"
+import { sair } from "../lib/api"
 import { Modal } from "./ui"
 import { Bell, Bot, ChevronsLeft, ChevronsRight, Clock3, Command, Menu, Plus, Search, Sparkles } from "lucide-react"
 import { office, processes } from "../data"
@@ -17,6 +19,9 @@ export function AppShell({ route, navigate, children }: { route: string; navigat
   const [toast, setToast] = useState("")
   const notify = (message: string) => { setToast(message); window.setTimeout(() => setToast(""), 2500) }
   const go = (to: string) => { navigate(to); setOverlay("none") }
+  const eu = useIdentidade()
+  const { demo, sairDemo, perfil } = useSessao()
+  const encerrar = async () => { setOverlay("none"); if (demo) sairDemo(); else await sair() }
   const [theme, setTheme] = useTheme()
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -45,7 +50,7 @@ export function AppShell({ route, navigate, children }: { route: string; navigat
       </nav>
       <div className="sidebar-bottom">
         <button onClick={() => navigate("ajuda")}><Command size={19} /><span>Central de Ajuda</span></button>
-        {!collapsed && <div className="plan-mini"><span>{office.plan}</span><div><i /></div><small>68% do armazenamento</small></div>}
+        {!collapsed && <div className="plan-mini"><span>{eu.plano}</span><div><i /></div><small>{eu.diasTeste !== null ? `Teste grátis: ${eu.diasTeste} dia(s)` : demo ? "Modo demonstração" : "Assinatura ativa"}</small></div>}
       </div>
     </aside>
 
@@ -58,7 +63,7 @@ export function AppShell({ route, navigate, children }: { route: string; navigat
           <Button variant="primary" icon={<Plus size={18} />} onClick={() => setOverlay("novo")}>Novo</Button>
           <IconButton label="Novidades" onClick={() => setOverlay("novidades")} className="has-dot"><Megaphone size={19} /></IconButton><IconButton label={theme === "escuro" ? "Tema claro" : "Tema escuro"} onClick={() => setTheme(theme === "escuro" ? "claro" : "escuro")}>{theme === "escuro" ? <Sun size={19} /> : <Moon size={19} />}</IconButton><IconButton label="Atalhos de teclado (?)" onClick={() => setOverlay("atalhos")}><Keyboard size={19} /></IconButton>
           <IconButton label="Notificações" onClick={() => setOverlay("notificacoes")} className="has-dot"><Bell size={20} /></IconButton>
-          <button className="profile-button" onClick={() => setOverlay("perfil")}><Avatar initials="MA" small /><span><strong>Mariana Alves</strong><small>Sócia</small></span></button>
+          <button className="profile-button" onClick={() => setOverlay("perfil")}><Avatar initials={eu.iniciais} small /><span><strong>{eu.nome}</strong><small>{eu.perfil}</small></span></button>
         </div>
       </header>
       <main className="content">{children}</main>
@@ -96,8 +101,8 @@ export function AppShell({ route, navigate, children }: { route: string; navigat
     </div></div>}
 
     {overlay === "perfil" && <Drawer title="Sua conta" onClose={() => setOverlay("none")}>
-      <div className="profile-summary"><Avatar initials="MA" /><div><strong>Mariana Alves</strong><span>OAB/ES 12.345</span><small>{office.name}</small></div></div>
-      <div className="action-list"><button onClick={() => go("configuracoes")}><span><strong>Preferências</strong><small>Aparência e notificações</small></span></button><button onClick={() => go("growthfy")}><span><strong>Painel Growthfy</strong><small>Área interna: assinaturas, MRR e saúde dos clientes</small></span></button><button onClick={() => go("login")}><span><strong>Sair com segurança</strong><small>Encerrar esta sessão</small></span></button></div>
+      <div className="profile-summary"><Avatar initials={eu.iniciais} /><div><strong>{eu.nome}</strong><span>{eu.oab}</span><small>{eu.escritorio}</small></div></div>
+      <div className="action-list"><button onClick={() => go("configuracoes")}><span><strong>Preferências</strong><small>Aparência e notificações</small></span></button>{(demo || perfil?.is_platform_staff) && <button onClick={() => go("growthfy")}><span><strong>Painel Growthfy</strong><small>Área interna: assinaturas, MRR e saúde dos clientes</small></span></button>}<button onClick={encerrar}><span><strong>{demo ? "Sair da demonstração" : "Sair com segurança"}</strong><small>{demo ? "Voltar para o login" : "Encerrar esta sessão"}</small></span></button></div>
     </Drawer>}
     {overlay === "novidades" && <Drawer title="Novidades do Voratissa" onClose={() => setOverlay("none")}><ChangelogContent /></Drawer>}
     {overlay === "atalhos" && <Modal title="Atalhos de teclado" onClose={() => setOverlay("none")}><ShortcutsContent /></Modal>}

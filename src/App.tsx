@@ -1,6 +1,8 @@
 import { useState } from "react"
 import { AppShell } from "./components/AppShell"
 import { AuthPage, OnboardingPage } from "./pages/AuthPages"
+import { CarregandoPage, DefinirSenhaPage, SemAcessoPage } from "./pages/AuthScreens"
+import { useSessao } from "./lib/sessao"
 import { HomePage } from "./pages/HomePage"
 import { ProcessPage, ProcessesPage, PublicationsPage } from "./pages/ProcessPages"
 import { AgendaPage, TasksPage } from "./pages/ProductivityPages"
@@ -13,7 +15,14 @@ import { DiligencesPage, GrowthfyAdminPage, HearingsPage, JudicialValuesPage, Kn
 
 export default function App() {
   const [route, setRoute] = useState("inicio")
-  if (route === "login") return <AuthPage navigate={setRoute} />
+  const { carregando, sessao, perfil, demo, definirSenha } = useSessao()
+  if (carregando) return <CarregandoPage />
+  if (definirSenha) return <DefinirSenhaPage />
+  if (!sessao && !demo) return <AuthPage onCadastrado={() => setRoute("onboarding")} />
+  if (sessao && !demo) {
+    if (!perfil?.escritorio) return <SemAcessoPage motivo="Sua conta não está ligada a um escritório ativo" />
+    if (perfil.escritorio.status === "inactive" || perfil.escritorio.status === "suspended") return <SemAcessoPage motivo="O período de teste deste escritório terminou" />
+  }
   if (route === "onboarding") return <OnboardingPage navigate={setRoute} />
 
   const content = (() => {

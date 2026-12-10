@@ -2,8 +2,13 @@ import { ArrowUpRight, CalendarClock, ChevronRight, Clock3, CircleDollarSign, Fi
 import { Badge, Button, Card, PageTitle, Progress, SectionHeading } from "../components/ui"
 import { mainProcess } from "../data"
 import { OnboardingChecklist } from "./Extensions"
+import { useIdentidade } from "../lib/sessao"
+
+const saudacao = () => { const h = new Date().getHours(); return h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite" }
+const hojeExtenso = () => { const t = new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long", year: "numeric" }); return t.charAt(0).toUpperCase() + t.slice(1) }
 
 export function HomePage({ navigate }: { navigate: (route: string) => void }) {
+  const eu = useIdentidade()
   const kpis = [
     ["Prazos fatais", "3", "2 nos próximos 7 dias", "danger", FileWarning],
     ["Publicações não lidas", "12", "4 classificadas como urgentes", "warning", Scale],
@@ -12,7 +17,7 @@ export function HomePage({ navigate }: { navigate: (route: string) => void }) {
     ["Honorários em atraso", "R$ 18,9 mil", "6 cobranças", "warning", Clock3],
   ] as const
   return <div className="page">
-    <PageTitle title="Bom dia, Mariana" subtitle="Terça-feira, 08 de dezembro de 2026 · Vitória/ES" action={<Button onClick={() => navigate("agenda")}>Ver agenda completa <ChevronRight size={17} /></Button>} />
+    <PageTitle title={`${saudacao()}, ${eu.primeiroNome}`} subtitle={hojeExtenso() + (eu.cidade ? ` · ${eu.cidade}` : "")} action={<Button onClick={() => navigate("agenda")}>Ver agenda completa <ChevronRight size={17} /></Button>} />
     <Card className="priority-banner"><div className="priority-icon"><Sparkles size={22} /></div><div><span>Prioridades de hoje · geradas pela IA</span><h2>Você tem 2 prazos críticos e uma audiência às 14h30.</h2><p>Recomendo revisar a contestação de João Henrique antes das 11h. O prazo considera o recesso forense.</p></div><Button variant="primary" onClick={() => navigate("ia")}>Organizar meu dia</Button></Card>
     <OnboardingChecklist navigate={navigate} />
     <div className="kpi-grid">{kpis.map(([label, value, note, tone, Icon]) => <Card key={label} className="kpi-card" onClick={() => navigate(label.includes("Recebido") || label.includes("Honorários") ? "financeiro" : label.includes("Publicações") ? "publicacoes" : "agenda")}><div className={`kpi-icon ${tone}`}><Icon size={20} /></div><span>{label}</span><strong>{value}</strong><small>{note}</small></Card>)}</div>
