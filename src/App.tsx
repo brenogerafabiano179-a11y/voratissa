@@ -1,58 +1,59 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { AppShell } from "./components/AppShell"
 import { AuthPage, OnboardingPage } from "./pages/AuthPages"
 import { CarregandoPage, DefinirSenhaPage, SemAcessoPage } from "./pages/AuthScreens"
 import { useSessao } from "./lib/sessao"
-import { HomePage } from "./pages/HomePage"
-import { ProcessPage, ProcessesPage, PublicationsPage } from "./pages/ProcessPages"
-import { AgendaPage, TasksPage } from "./pages/ProductivityPages"
-import { AtendimentoPage, ClientsPage, PortalPage } from "./pages/RelationshipPages"
-import { CalculationsPage, DocumentsPage, FinancePage } from "./pages/OfficePages"
-import { BusinessPage, ReportsPage } from "./pages/InsightsPages"
-import { AdminPage } from "./pages/AdminPages"
-import { AiPage, HelpPage } from "./pages/SupportPages"
-import { DiligencesPage, GrowthfyAdminPage, HearingsPage, JudicialValuesPage, KnowledgePage, MeetingsPage } from "./pages/Extensions"
+import { Ajuda } from "./real/Apoio"
+import { Agenda, FichaProcesso, Inicio, Processos, Publicacoes, Tarefas } from "./real/Trabalho"
+import { Atendimento, Clientes, FichaCliente, Portal, Reunioes } from "./real/Relacionamento"
+import { Audiencias, Calculos, Conhecimento, Diligencias, Documentos, Empresarial, Financeiro, Relatorios, ValoresJudiciais } from "./real/Escritorio"
+import { Configuracoes, Equipe, Integracoes, PaginaIA, PainelGrowthfy, Plano, Seguranca } from "./real/Admin"
 
 export default function App() {
   const [route, setRoute] = useState("inicio")
-  const { carregando, sessao, perfil, demo, definirSenha } = useSessao()
+  const { carregando, sessao, perfil, definirSenha } = useSessao()
+  useEffect(() => { window.scrollTo(0, 0); document.querySelector(".content")?.scrollTo(0, 0) }, [route])
   if (carregando) return <CarregandoPage />
   if (definirSenha) return <DefinirSenhaPage />
-  if (!sessao && !demo) return <AuthPage onCadastrado={() => setRoute("onboarding")} />
-  if (sessao && !demo) {
-    if (!perfil?.escritorio) return <SemAcessoPage motivo="Sua conta não está ligada a um escritório ativo" />
-    if (perfil.escritorio.status === "inactive" || perfil.escritorio.status === "suspended") return <SemAcessoPage motivo="O período de teste deste escritório terminou" />
-  }
+  if (!sessao) return <AuthPage onCadastrado={() => setRoute("onboarding")} />
+  if (!perfil?.escritorio) return <SemAcessoPage motivo="Sua conta não está ligada a um escritório ativo" />
+  if (perfil.escritorio.status === "inactive" || perfil.escritorio.status === "suspended") return <SemAcessoPage motivo="O período de teste deste escritório terminou" />
   if (route === "onboarding") return <OnboardingPage navigate={setRoute} />
 
+  const [base, id] = route.split("/")
   const content = (() => {
-    switch (route) {
-      case "inicio": return <HomePage navigate={setRoute} />
-      case "processos": return <ProcessesPage navigate={setRoute} />
-      case "novo-processo": return <ProcessesPage navigate={setRoute} openNew />
-      case "processo": return <ProcessPage />
-      case "publicacoes": return <PublicationsPage />
-      case "agenda": return <AgendaPage />
-      case "tarefas": return <TasksPage />
-      case "clientes": case "captacao": return <ClientsPage />
-      case "atendimento": return <AtendimentoPage />
-      case "portal": return <PortalPage />
-      case "documentos": case "contrato": return <DocumentsPage />
-      case "financeiro": return <FinancePage />
-      case "calculos": return <CalculationsPage />
-      case "relatorios": return <ReportsPage />
-      case "empresarial": return <BusinessPage />
-      case "ajuda": return <HelpPage navigate={setRoute} />
-      case "ia": return <AiPage />
-      case "valores": return <JudicialValuesPage />
-      case "audiencias": return <HearingsPage />
-      case "diligencias": return <DiligencesPage />
-      case "reunioes": return <MeetingsPage />
-      case "conhecimento": return <KnowledgePage />
-      case "growthfy": return <GrowthfyAdminPage />
-      case "equipe": case "seguranca": case "integracoes": case "api": case "configuracoes": case "plano": return <AdminPage route={route} navigate={setRoute} />
-      default: return <HomePage navigate={setRoute} />
+    switch (base) {
+      case "inicio": return <Inicio navigate={setRoute} />
+      case "processos": return <Processos navigate={setRoute} />
+      case "novo-processo": return <Processos navigate={setRoute} abrirNovo />
+      case "processo": return id ? <FichaProcesso key={id} id={id} navigate={setRoute} /> : <Processos navigate={setRoute} />
+      case "publicacoes": return <Publicacoes navigate={setRoute} />
+      case "agenda": return <Agenda />
+      case "tarefas": return <Tarefas />
+      case "clientes": case "captacao": return <Clientes navigate={setRoute} />
+      case "cliente": return id ? <FichaCliente key={id} id={id} navigate={setRoute} /> : <Clientes navigate={setRoute} />
+      case "atendimento": return <Atendimento />
+      case "portal": return <Portal />
+      case "reunioes": return <Reunioes />
+      case "documentos": case "contrato": return <Documentos />
+      case "financeiro": return <Financeiro />
+      case "valores": return <ValoresJudiciais />
+      case "calculos": return <Calculos />
+      case "relatorios": return <Relatorios />
+      case "empresarial": return <Empresarial navigate={setRoute} />
+      case "conhecimento": return <Conhecimento />
+      case "audiencias": return <Audiencias navigate={setRoute} />
+      case "diligencias": return <Diligencias />
+      case "equipe": return <Equipe />
+      case "seguranca": return <Seguranca />
+      case "integracoes": case "api": return <Integracoes />
+      case "configuracoes": return <Configuracoes />
+      case "plano": return <Plano />
+      case "growthfy": return <PainelGrowthfy />
+      case "ia": return <PaginaIA />
+      case "ajuda": return <Ajuda />
+      default: return <Inicio navigate={setRoute} />
     }
   })()
-  return <AppShell route={route} navigate={setRoute}>{content}</AppShell>
+  return <AppShell route={base === "processo" ? "processos" : base === "cliente" ? "clientes" : route} navigate={setRoute}>{content}</AppShell>
 }

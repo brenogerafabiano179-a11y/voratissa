@@ -1,12 +1,13 @@
-import { useEffect, useState, type ReactNode } from "react"
+import { useEffect, useRef, useState, type ReactNode } from "react"
 import { Keyboard, Megaphone, Moon, Sun } from "lucide-react"
-import { AiConversation, ChangelogContent, ShortcutsContent } from "../pages/Extensions"
+import { ShortcutsContent } from "../real/Apoio"
 import { useTheme } from "../theme"
 import { useIdentidade, useSessao } from "../lib/sessao"
 import { sair } from "../lib/api"
 import { Modal } from "./ui"
 import { Bell, Bot, ChevronsLeft, ChevronsRight, Clock3, Command, Menu, Plus, Search, Sparkles } from "lucide-react"
-import { office, processes } from "../data"
+import { db, mensagemErro, tempoRelativo, type Linha } from "../lib/dados"
+import { Avisos, aviso } from "../real/Base"
 import { navGroups } from "../navigation"
 import { Avatar, Badge, Button, Drawer, IconButton, Input, Toast } from "./ui"
 import { Logo } from "./Logo"
@@ -20,8 +21,11 @@ export function AppShell({ route, navigate, children }: { route: string; navigat
   const notify = (message: string) => { setToast(message); window.setTimeout(() => setToast(""), 2500) }
   const go = (to: string) => { navigate(to); setOverlay("none") }
   const eu = useIdentidade()
-  const { demo, sairDemo, perfil } = useSessao()
-  const encerrar = async () => { setOverlay("none"); if (demo) sairDemo(); else await sair() }
+  const { perfil } = useSessao()
+  const encerrar = async () => { setOverlay("none"); await sair() }
+  const notifs = useNotificacoes(perfil?.id)
+  const naoLidas = notifs.lista.filter((n) => !n.lida).length
+  const cronometro = useCronometro(perfil?.escritorio_id, perfil?.id)
   const [theme, setTheme] = useTheme()
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -45,12 +49,12 @@ export function AppShell({ route, navigate, children }: { route: string; navigat
       <nav>
         {navGroups.map((group) => <div className="nav-group" key={group.label}>
           {!collapsed && <span className="nav-label">{group.label}</span>}
-          {group.items.map(([label, path, NavIcon]) => <button title={String(label)} key={String(path)} className={route === path ? "active" : ""} onClick={() => navigate(String(path))}><NavIcon size={19} /><span>{label}</span></button>)}
+          {group.items.map(([label, path, NavIcon]) => <button title={String(label)} key={String(path)} className={route === path ? "active" : ""} onClick={() => navigate(String(path))}><NavIcon size={19} /><span>{String(label)}</span></button>)}
         </div>)}
       </nav>
       <div className="sidebar-bottom">
         <button onClick={() => navigate("ajuda")}><Command size={19} /><span>Central de Ajuda</span></button>
-        {!collapsed && <div className="plan-mini"><span>{eu.plano}</span><div><i /></div><small>{eu.diasTeste !== null ? `Teste grátis: ${eu.diasTeste} dia(s)` : demo ? "Modo demonstração" : "Assinatura ativa"}</small></div>}
+        {!collapsed && <div className="plan-mini"><span>{eu.plano}</span><div><i /></div><small>{eu.diasTeste !== null ? `Teste grátis: ${eu.diasTeste} dia(s)` : "Assinatura ativa"}</small></div>}
       </div>
     </aside>
 
@@ -59,10 +63,10 @@ export function AppShell({ route, navigate, children }: { route: string; navigat
         <div className="mobile-menu"><Menu size={20} /></div>
         <button className="global-search" onClick={() => setOverlay("comandos")}><Search size={18} /><span>Buscar processos, clientes ou ações...</span><kbd>⌘ K</kbd></button>
         <div className="top-actions">
-          <div className="timer"><span className="pulse" /><Clock3 size={17} /><span>00:42:18</span><small>João × Banco Litorâneo</small></div>
+          <button className="timer" onClick={cronometro.alternar} title={cronometro.ligado ? "Parar e registrar as horas no Timesheet" : "Iniciar cronômetro de horas trabalhadas"} style={{ border: 0, cursor: "pointer" }}>{cronometro.ligado && <span className="pulse" />}<Clock3 size={17} /><span>{cronometro.texto}</span><small>{cronometro.ligado ? "Clique para parar" : "Cronômetro"}</small></button>
           <Button variant="primary" icon={<Plus size={18} />} onClick={() => setOverlay("novo")}>Novo</Button>
-          <IconButton label="Novidades" onClick={() => setOverlay("novidades")} className="has-dot"><Megaphone size={19} /></IconButton><IconButton label={theme === "escuro" ? "Tema claro" : "Tema escuro"} onClick={() => setTheme(theme === "escuro" ? "claro" : "escuro")}>{theme === "escuro" ? <Sun size={19} /> : <Moon size={19} />}</IconButton><IconButton label="Atalhos de teclado (?)" onClick={() => setOverlay("atalhos")}><Keyboard size={19} /></IconButton>
-          <IconButton label="Notificações" onClick={() => setOverlay("notificacoes")} className="has-dot"><Bell size={20} /></IconButton>
+          <IconButton label="Novidades" onClick={() => setOverlay("novidades")}><Megaphone size={19} /></IconButton><IconButton label={theme === "escuro" ? "Tema claro" : "Tema escuro"} onClick={() => setTheme(theme === "escuro" ? "claro" : "escuro")}>{theme === "escuro" ? <Sun size={19} /> : <Moon size={19} />}</IconButton><IconButton label="Atalhos de teclado (?)" onClick={() => setOverlay("atalhos")}><Keyboard size={19} /></IconButton>
+          <IconButton label="Notificações" onClick={() => setOverlay("notificacoes")} className={naoLidas ? "has-dot" : ""}><Bell size={20} /></IconButton>
           <button className="profile-button" onClick={() => setOverlay("perfil")}><Avatar initials={eu.iniciais} small /><span><strong>{eu.nome}</strong><small>{eu.perfil}</small></span></button>
         </div>
       </header>
@@ -79,37 +83,95 @@ export function AppShell({ route, navigate, children }: { route: string; navigat
     </Drawer>}
 
     {overlay === "notificacoes" && <Drawer title="Notificações" onClose={() => setOverlay("none")}>
-      <div className="notification-filter"><Badge tone="gold">3 novas</Badge><Button variant="ghost" onClick={() => notify("Notificações marcadas como lidas")}>Marcar todas como lidas</Button></div>
-      <div className="notification-list">
-        <button onClick={() => go("publicacoes")}><span className="notif-icon danger"><LandmarkIcon /></span><span><strong>Nova publicação urgente</strong><small>Processo 0018452-09.2024 · há 8 min</small></span></button>
-        <button onClick={() => go("agenda")}><span className="notif-icon warning"><Clock3 size={18} /></span><span><strong>Prazo vence em 3 dias</strong><small>Manifestação sobre laudo pericial · há 1h</small></span></button>
-        <button onClick={() => go("financeiro")}><span className="notif-icon success"><BankIcon /></span><span><strong>Pagamento confirmado</strong><small>Metalúrgica Capixaba · R$ 4.800,00</small></span></button>
-      </div>
+      <div className="notification-filter"><Badge tone="gold">{naoLidas} nova(s)</Badge>{naoLidas > 0 && <Button variant="ghost" onClick={notifs.lerTodas}>Marcar todas como lidas</Button>}</div>
+      {notifs.lista.length === 0 ? <p className="drawer-intro">Nenhuma notificação. Avisos de prazos, publicações e menções aparecem aqui.</p>
+        : <div className="notification-list">{notifs.lista.map((n) => <button key={n.id} onClick={() => { notifs.ler(n.id); if (n.link) go(String(n.link).replace(/^\//, "")) }} style={{ opacity: n.lida ? 0.6 : 1 }}><span className="notif-icon warning"><Bell size={16} /></span><span><strong>{n.titulo}</strong><small>{n.corpo ? `${n.corpo} · ` : ""}{tempoRelativo(n.created_at)}</small></span></button>)}</div>}
     </Drawer>}
 
     {overlay === "ia" && <Drawer title="Assistente Voratissa IA" onClose={() => setOverlay("none")} wide>
-      <div className="ia-tabs"><button className="active">IA Executora</button><button>IA de Suporte</button></div>
-      <AiConversation />
-      <div className="prompt-chips"><button onClick={() => go("ia")}>Resumir processo principal</button><button onClick={() => notify("Minuta iniciada pela IA")}>Redigir contestação</button><button onClick={() => notify("Agenda analisada")}>Organizar minha semana</button></div>
-      <div className="ai-input"><Input placeholder="Diga o que você precisa..." /><IconButton label="Enviar"><Sparkles size={18} /></IconButton></div>
+      <p className="drawer-intro">A inteligência artificial do Voratissa está em ativação. Em breve ela vai resumir processos, sugerir prazos a partir das publicações e redigir peças com os seus modelos.</p>
+      <Badge tone="gold">Em ativação</Badge>
     </Drawer>}
 
-    {overlay === "comandos" && <div className="command-overlay" onMouseDown={() => setOverlay("none")}><div className="command" onMouseDown={(e) => e.stopPropagation()}>
-      <div className="command-input"><Search size={20} /><input autoFocus placeholder="Digite um comando ou busque no Voratissa..." /><kbd>ESC</kbd></div>
-      <div className="command-section"><span>Sugestões</span>{processes.slice(0, 3).map((p) => <button key={p.number} onClick={() => go(p.number === processes[0].number ? "processo" : "processos")}><ScaleIcon /><span><strong>{p.number}</strong><small>{p.client} × {p.other}</small></span></button>)}</div>
-      <div className="command-section"><span>Ações rápidas</span><button onClick={() => go("novo-processo")}><Plus size={18} />Cadastrar novo processo</button><button onClick={() => go("calculos")}><Command size={18} />Calcular atualização monetária</button></div>
-    </div></div>}
-
+    {overlay === "comandos" && <BuscaGlobal fechar={() => setOverlay("none")} ir={go} />}
     {overlay === "perfil" && <Drawer title="Sua conta" onClose={() => setOverlay("none")}>
       <div className="profile-summary"><Avatar initials={eu.iniciais} /><div><strong>{eu.nome}</strong><span>{eu.oab}</span><small>{eu.escritorio}</small></div></div>
-      <div className="action-list"><button onClick={() => go("configuracoes")}><span><strong>Preferências</strong><small>Aparência e notificações</small></span></button>{(demo || perfil?.is_platform_staff) && <button onClick={() => go("growthfy")}><span><strong>Painel Growthfy</strong><small>Área interna: assinaturas, MRR e saúde dos clientes</small></span></button>}<button onClick={encerrar}><span><strong>{demo ? "Sair da demonstração" : "Sair com segurança"}</strong><small>{demo ? "Voltar para o login" : "Encerrar esta sessão"}</small></span></button></div>
+      <div className="action-list"><button onClick={() => go("configuracoes")}><span><strong>Preferências</strong><small>Aparência e notificações</small></span></button>{perfil?.is_platform_staff && <button onClick={() => go("growthfy")}><span><strong>Painel Growthfy</strong><small>Área interna: assinaturas, MRR e saúde dos clientes</small></span></button>}<button onClick={encerrar}><span><strong>Sair com segurança</strong><small>Encerrar esta sessão</small></span></button></div>
     </Drawer>}
-    {overlay === "novidades" && <Drawer title="Novidades do Voratissa" onClose={() => setOverlay("none")}><ChangelogContent /></Drawer>}
+    {overlay === "novidades" && <Drawer title="Novidades do Voratissa" onClose={() => setOverlay("none")}><div className="x-changelog">{[
+      ["Dezembro de 2026", "Lançamento do Voratissa", "Processos, prazos com cálculo automático de dias úteis e recesso, agenda, tarefas, clientes, funil de captação, documentos, financeiro e relatórios."],
+      ["Em breve", "Captura automática pela OAB", "Publicações e andamentos dos tribunais entrando sozinhos."],
+      ["Em breve", "Voratissa IA", "Resumo de processos, sugestão de prazos e redação de peças."],
+      ["Em breve", "WhatsApp e portal do cliente", "Atendimento e acompanhamento do caso pelo cliente."],
+    ].map(([d, t, x]) => <div key={t}><Badge tone="gold">{d}</Badge><strong>{t}</strong><p>{x}</p></div>)}</div></Drawer>}
     {overlay === "atalhos" && <Modal title="Atalhos de teclado" onClose={() => setOverlay("none")}><ShortcutsContent /></Modal>}
     {toast && <Toast message={toast} />}
+    <Avisos />
   </div>
 }
 
-function LandmarkIcon() { return <span>§</span> }
-function BankIcon() { return <span>R$</span> }
 function ScaleIcon() { return <span className="command-symbol">§</span> }
+
+function useNotificacoes(usuarioId?: string) {
+  const [lista, setLista] = useState<Linha[]>([])
+  const carregar = async () => {
+    if (!usuarioId) return
+    const { data } = await db.from("notificacoes").select("*").order("created_at", { ascending: false }).limit(40)
+    setLista((data as Linha[] | null) ?? [])
+  }
+  useEffect(() => {
+    carregar()
+    if (!usuarioId) return
+    const canal = db.channel(`notificacoes-${usuarioId}`).on("postgres_changes", { event: "INSERT", schema: "public", table: "notificacoes" }, () => carregar()).subscribe()
+    return () => { db.removeChannel(canal) }
+  }, [usuarioId]) // eslint-disable-line react-hooks/exhaustive-deps
+  return {
+    lista,
+    ler: async (id: string) => { await db.from("notificacoes").update({ lida: true }).eq("id", id); carregar() },
+    lerTodas: async () => { const ids = lista.filter((n) => !n.lida).map((n) => n.id); if (ids.length) await db.from("notificacoes").update({ lida: true }).in("id", ids); carregar() },
+  }
+}
+
+const CHAVE_CRONO = "voratissa-cronometro"
+function useCronometro(escritorioId?: string | null, usuarioId?: string) {
+  const [inicio, setInicio] = useState<number | null>(() => { try { const v = localStorage.getItem(CHAVE_CRONO); return v ? Number(v) : null } catch { return null } })
+  const [, tique] = useState(0)
+  useEffect(() => { if (!inicio) return; const t = window.setInterval(() => tique((x) => x + 1), 1000); return () => window.clearInterval(t) }, [inicio])
+  const seg = inicio ? Math.floor((Date.now() - inicio) / 1000) : 0
+  const texto = [Math.floor(seg / 3600), Math.floor((seg % 3600) / 60), seg % 60].map((n) => String(n).padStart(2, "0")).join(":")
+  return {
+    ligado: Boolean(inicio),
+    texto,
+    alternar: async () => {
+      if (!inicio) { const agora = Date.now(); setInicio(agora); try { localStorage.setItem(CHAVE_CRONO, String(agora)) } catch { /* sem armazenamento */ } return }
+      const fim = new Date()
+      setInicio(null); try { localStorage.removeItem(CHAVE_CRONO) } catch { /* sem armazenamento */ }
+      if (!escritorioId) return
+      const { error } = await db.from("timesheet").insert({ escritorio_id: escritorioId, usuario_id: usuarioId, descricao: "Tempo registrado pelo cronômetro", inicio: new Date(inicio).toISOString(), fim: fim.toISOString(), faturavel: true })
+      aviso(error ? mensagemErro(error) : "Horas registradas no Timesheet (Financeiro)")
+    },
+  }
+}
+
+function BuscaGlobal({ fechar, ir }: { fechar: () => void; ir: (r: string) => void }) {
+  const [termo, setTermo] = useState("")
+  const [res, setRes] = useState<Linha[]>([])
+  const seq = useRef(0)
+  useEffect(() => {
+    const t = termo.trim()
+    if (t.length < 2) { setRes([]); return }
+    const n = ++seq.current
+    const h = window.setTimeout(async () => {
+      const { data } = await db.rpc("busca_global", { p_termo: t, p_limite: 12 })
+      if (n === seq.current) setRes((data as Linha[] | null) ?? [])
+    }, 250)
+    return () => window.clearTimeout(h)
+  }, [termo])
+  const rota = (r: Linha) => r.tipo === "processo" ? `processo/${r.id}` : r.tipo === "cliente" ? `cliente/${r.id}` : r.tipo === "documento" ? "documentos" : r.tipo === "tarefa" ? "tarefas" : "inicio"
+  return <div className="command-overlay" onMouseDown={fechar}><div className="command" onMouseDown={(e) => e.stopPropagation()}>
+    <div className="command-input"><Search size={20} /><input autoFocus value={termo} onChange={(e) => setTermo(e.target.value)} placeholder="Busque processo, cliente, documento ou tarefa..." /><kbd>ESC</kbd></div>
+    {res.length > 0 && <div className="command-section"><span>Resultados</span>{res.map((r) => <button key={`${r.tipo}-${r.id}`} onClick={() => ir(rota(r))}><ScaleIcon /><span><strong>{r.titulo}</strong><small>{r.tipo}{r.subtitulo ? ` · ${r.subtitulo}` : ""}</small></span></button>)}</div>}
+    {termo.trim().length >= 2 && res.length === 0 && <div className="command-section"><span>Nada encontrado para “{termo}”</span></div>}
+    <div className="command-section"><span>Ações rápidas</span><button onClick={() => ir("novo-processo")}><Plus size={18} />Cadastrar novo processo</button><button onClick={() => ir("clientes")}><Plus size={18} />Cadastrar cliente</button><button onClick={() => ir("calculos")}><Command size={18} />Calcular prazo</button></div>
+  </div></div>
+}

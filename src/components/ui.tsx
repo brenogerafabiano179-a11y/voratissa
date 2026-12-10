@@ -1,4 +1,4 @@
-import { useEffect, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode } from "react"
+import { useEffect, type ButtonHTMLAttributes, type CSSProperties, type InputHTMLAttributes, type ReactNode } from "react"
 
 function useEsc(onClose: () => void) {
   useEffect(() => {
@@ -13,8 +13,8 @@ export function PageTitle({ title, subtitle, action }: { title: string; subtitle
   return <div className="page-title"><div><h1>{title}</h1>{subtitle && <p>{subtitle}</p>}</div>{action}</div>
 }
 
-export function Card({ children, className = "", onClick }: { children: ReactNode; className?: string; onClick?: () => void }) {
-  return <section className={`card ${className} ${onClick ? "interactive" : ""}`} onClick={onClick}>{children}</section>
+export function Card({ children, className = "", onClick, style }: { children: ReactNode; className?: string; onClick?: () => void; style?: CSSProperties }) {
+  return <section className={`card ${className} ${onClick ? "interactive" : ""}`} onClick={onClick} style={style}>{children}</section>
 }
 
 export function Button({ children, variant = "secondary", icon, ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: "primary" | "secondary" | "ghost" | "danger"; icon?: ReactNode }) {

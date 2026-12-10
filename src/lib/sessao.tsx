@@ -8,26 +8,13 @@ type Estado = {
   carregando: boolean
   sessao: Session | null
   perfil: Perfil | null
-  demo: boolean
   /** Link de recuperação ou de convite aberto: a pessoa precisa definir a senha. */
   definirSenha: boolean
   recarregar: () => Promise<void>
-  entrarDemo: () => void
-  sairDemo: () => void
   senhaDefinida: () => void
 }
 
 const Contexto = createContext<Estado | null>(null)
-const CHAVE_DEMO = "voratissa-demo"
-
-function lerDemo() {
-  try {
-    return localStorage.getItem(CHAVE_DEMO) === "1"
-  } catch {
-    return false
-  }
-}
-
 function linkDeSenha() {
   const h = window.location.hash + window.location.search
   return /type=(recovery|invite)/.test(h) || window.location.pathname.startsWith("/definir-senha")
@@ -37,7 +24,6 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
   const [carregando, setCarregando] = useState(true)
   const [sessao, setSessao] = useState<Session | null>(null)
   const [perfil, setPerfil] = useState<Perfil | null>(null)
-  const [demo, setDemo] = useState(lerDemo)
   const [definirSenha, setDefinirSenha] = useState(linkDeSenha)
 
   const carregarPerfil = useCallback(async (s: Session | null) => {
@@ -73,25 +59,8 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
     carregando,
     sessao,
     perfil,
-    demo,
     definirSenha,
     recarregar: () => carregarPerfil(sessao),
-    entrarDemo: () => {
-      try {
-        localStorage.setItem(CHAVE_DEMO, "1")
-      } catch {
-        /* sem armazenamento */
-      }
-      setDemo(true)
-    },
-    sairDemo: () => {
-      try {
-        localStorage.removeItem(CHAVE_DEMO)
-      } catch {
-        /* sem armazenamento */
-      }
-      setDemo(false)
-    },
     senhaDefinida: () => {
       setDefinirSenha(false)
       window.history.replaceState(null, "", "/")
@@ -116,28 +85,16 @@ const NOMES_PERFIL: Record<string, string> = {
 const NOMES_PORTE: Record<string, string> = { pequeno: "Pequeno", medio: "Médio", grande: "Grande" }
 const NOMES_NIVEL: Record<string, string> = { essencial: "Essencial", profissional: "Profissional", avancado: "Avançado" }
 
-/** Dados de exibição do usuário: reais quando logado, fictícios no modo demonstração. */
+/** Dados de exibição do usuário logado. */
 export function useIdentidade() {
-  const { perfil, demo } = useSessao()
-  if (demo || !perfil) {
-    return {
-      nome: "Mariana Alves",
-      primeiroNome: "Mariana",
-      iniciais: "MA",
-      perfil: "Sócia",
-      oab: "OAB/ES 12.345",
-      escritorio: "Alves, Costa & Martins Advocacia",
-      plano: "Médio · Profissional",
-      diasTeste: null as number | null,
-      cidade: "Vitória/ES",
-    }
-  }
-  const partes = perfil.nome.trim().split(/\s+/)
+  const { perfil } = useSessao()
+  if (!perfil) return { nome: "", primeiroNome: "", iniciais: "?", perfil: "", oab: "", escritorio: "", plano: "", diasTeste: null as number | null, cidade: "" }
+  const partes = (perfil.nome ?? "").trim().split(/\s+/)
   const iniciais = ((partes[0]?.[0] ?? "") + (partes.length > 1 ? partes[partes.length - 1][0] : "")).toUpperCase() || "?"
   const e = perfil.escritorio
   const dias = e?.status === "trialing" && e.trial_ends_at ? Math.max(0, Math.ceil((new Date(e.trial_ends_at).getTime() - Date.now()) / 864e5)) : null
   return {
-    nome: perfil.nome,
+    nome: perfil.nome ?? "",
     primeiroNome: partes[0] ?? "",
     iniciais,
     perfil: NOMES_PERFIL[perfil.perfil] ?? perfil.perfil,

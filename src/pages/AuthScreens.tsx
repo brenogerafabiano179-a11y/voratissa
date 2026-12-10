@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react"
-import { ArrowLeft, ArrowRight, Check, Eye, MailCheck, ShieldCheck } from "lucide-react"
+import { ArrowLeft, ArrowRight, Check, MailCheck, ShieldCheck } from "lucide-react"
 import { Logo } from "../components/Logo"
 import { Badge, Button, Input, Select } from "../components/ui"
 import { cadastrarTesteGratis, entrar, recuperarSenha } from "../lib/api"
@@ -35,7 +35,6 @@ export function AuthPage({ onCadastrado }: { onCadastrado: () => void }) {
 type Ir = (m: "entrar" | "cadastro" | "recuperar") => void
 
 function FormEntrar({ irPara }: { irPara: Ir }) {
-  const { entrarDemo } = useSessao()
   const [email, setEmail] = useState("")
   const [senha, setSenha] = useState("")
   const [erro, setErro] = useState("")
@@ -61,8 +60,6 @@ function FormEntrar({ irPara }: { irPara: Ir }) {
     <div className="form-row"><span /><button type="button" className="text-link" onClick={() => irPara("recuperar")}>Esqueci minha senha</button></div>
     <Erro texto={erro} />
     <Button variant="primary" type="submit" disabled={enviando}>{enviando ? "Entrando..." : <>Entrar <ArrowRight size={18} /></>}</Button>
-    <div className="divider"><span>ou</span></div>
-    <Button type="button" onClick={entrarDemo}><Eye size={17} />Ver demonstração com dados de exemplo</Button>
     <p className="signup">Ainda não usa o Voratissa? <button type="button" onClick={() => irPara("cadastro")}>Teste grátis por 7 dias</button></p>
   </form>
 }
