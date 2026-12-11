@@ -167,6 +167,7 @@ export function Configuracoes() {
 /* PLANO                                                                */
 
 const gb = (bytes: number) => bytes / 1024 ** 3
+const linha = { display: "flex", alignItems: "center", gap: 6 } as const
 function Barra({ rotulo, usado, maximo, formato = (n: number) => String(n) }: { rotulo: string; usado: number; maximo: number | null; formato?: (n: number) => string }) {
   const pct = maximo ? Math.min(100, (usado / maximo) * 100) : 0
   return <div><div style={{ display: "flex", justifyContent: "space-between", fontSize: 13 }}><span>{rotulo}</span><strong>{formato(usado)} {maximo ? `de ${formato(maximo)}` : "(ilimitado)"}</strong></div>
@@ -202,10 +203,10 @@ export function Plano({ navigate }: { navigate: (r: string) => void }) {
         <p style={{ margin: "8px 0 12px" }}><strong style={{ fontSize: 26 }}>{moeda(p.preco_mensal)}</strong><span className="x-muted">/mês</span></p>
         <p className="x-muted" style={{ fontSize: 13, marginBottom: 10 }}>{p.max_usuarios ? `Até ${p.max_usuarios} usuários (extra: ${moeda(p.preco_usuario_extra)}/mês)` : "Usuários ilimitados"} · {p.max_processos_ativos ? `${p.max_processos_ativos.toLocaleString("pt-BR")} processos ativos` : "processos ilimitados"} · {p.max_oabs ? `${p.max_oabs} OAB(s)` : "OABs ilimitadas"} · {p.armazenamento_gb} GB</p>
         <div style={{ display: "grid", gap: 6, fontSize: 13 }}>
-          <span><CheckCircle2 size={14} style={{ verticalAlign: -2, color: "var(--success, #2e8b67)" }} /> Processos, prazos, agenda, clientes, documentos e financeiro</span>
+          <span style={linha}><CheckCircle2 size={14} style={{ flex: "none", color: "var(--success, #2e8b67)" }} /> Processos, prazos, agenda, clientes, documentos e financeiro</span>
           {todosRecursos.map((r) => p.recursos.includes(r)
-            ? <span key={r}><CheckCircle2 size={14} style={{ verticalAlign: -2, color: "var(--success, #2e8b67)" }} /> {NOMES_RECURSO[r]}</span>
-            : <span key={r} className="x-muted"><Lock size={13} style={{ verticalAlign: -2 }} /> {NOMES_RECURSO[r]}</span>)}
+            ? <span key={r} style={linha}><CheckCircle2 size={14} style={{ flex: "none", color: "var(--success, #2e8b67)" }} /> {NOMES_RECURSO[r]}</span>
+            : <span key={r} className="x-muted" style={linha}><Lock size={13} style={{ flex: "none" }} /> {NOMES_RECURSO[r]}</span>)}
         </div>
       </Card>
     })}</div>
