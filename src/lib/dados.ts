@@ -90,6 +90,19 @@ export const formatarCnj = (v: string) => {
 /** Traduz erros do banco para mensagens que o advogado entende. */
 export function mensagemErro(e: unknown) {
   const m = String((e as { message?: string })?.message ?? e ?? "")
+  const limite = m.match(/limite_plano:?(\w*)/)
+  if (limite) {
+    const nomes: Record<string, string> = {
+      processos: "Você chegou ao limite de processos ativos do seu plano. Encerre ou arquive processos, ou mude de plano.",
+      oabs: "Você chegou ao limite de OABs monitoradas do seu plano.",
+      armazenamento: "O espaço de documentos do seu plano acabou. Apague arquivos ou mude de plano.",
+      sigilo: "Processos sigilosos fazem parte do plano Escritório.",
+      portal: "O portal do cliente faz parte do plano Escritório.",
+      "": "Seu plano chegou ao limite de usuários. Mude de plano para convidar mais pessoas.",
+    }
+    return nomes[limite[1]] ?? "Este recurso não faz parte do seu plano. Veja os planos na tela Plano."
+  }
+  if (/campo protegido/i.test(m)) return "Este dado só pode ser alterado pela assinatura."
   if (/duplicate key|unique/i.test(m)) return "Já existe um registro com esses dados."
   if (/row-level security|permission denied|42501/i.test(m)) return "Seu perfil não tem permissão para esta ação."
   if (/violates check constraint/i.test(m)) return "Algum campo tem um valor que não é aceito. Confira e tente de novo."

@@ -4,6 +4,8 @@ import { Avatar, Badge, Button, Card, EmptyState, PageTitle, Tabs } from "../com
 import { data, dataHora, db, iniciais, mensagemErro, moeda, somenteDigitos, useConsulta, type Linha } from "../lib/dados"
 import { aviso, Carregando, EmAtivacao, Formulario, PaginaLista, rotulos, useEscritorio, useGravar, type Campo } from "./Base"
 import { camposLancamento, colunasLancamento, ListaDocumentos } from "./Trabalho"
+import { Bloqueado, ComRecurso, usePlano } from "../lib/plano"
+import { GerarDocumento } from "./Pecas"
 
 /* ================================================================== */
 /* CLIENTES                                                             */
@@ -34,6 +36,7 @@ export function Clientes({ navigate }: { navigate: (r: string) => void }) {
       vazio={{ titulo: "Nenhum cliente cadastrado", texto: "Cadastre seus clientes para ligar processos, documentos, cobranças e o portal a cada um deles." }}
       filtrosRapidos={[{ rotulo: "Todos", teste: () => true }, { rotulo: "Ativos", teste: (l) => l.status === "ativo" }, { rotulo: "Em negociação", teste: (l) => l.status === "prospect" }, { rotulo: "Inativos", teste: (l) => l.status === "inativo" }]}
       aoAbrir={(l) => navigate(`cliente/${l.id}`)}
+      acoes={<Button onClick={() => navigate("importar")}>Importar planilha</Button>}
       colunas={[
         { rotulo: "Cliente", render: (l) => <div className="client-cell" style={{ display: "flex", alignItems: "center", gap: 10 }}><Avatar initials={iniciais(l.nome)} small /><div><strong>{l.nome}</strong><br /><small className="x-muted">{l.email ?? l.whatsapp ?? ""}</small></div></div>, busca: (l) => `${l.nome} ${l.email ?? ""} ${l.documento_digitos ?? ""}` },
         { rotulo: "Documento", render: (l) => l.documento ?? "—" },
@@ -49,6 +52,7 @@ export function Clientes({ navigate }: { navigate: (r: string) => void }) {
 export function FichaCliente({ id, navigate }: { id: string; navigate: (r: string) => void }) {
   const [aba, setAba] = useState("Dados")
   const [editar, setEditar] = useState(false)
+  const [gerar, setGerar] = useState(false)
   const gravar = useGravar("clientes")
   const cli = useConsulta<Linha>(() => db.from("clientes").select("*").eq("id", id).maybeSingle(), [id])
   if (cli.carregando) return <div className="page"><Carregando /></div>
@@ -60,7 +64,9 @@ export function FichaCliente({ id, navigate }: { id: string; navigate: (r: strin
     <button className="text-link" onClick={() => navigate("clientes")} style={{ display: "inline-flex", alignItems: "center", gap: 6, marginBottom: 12 }}><ArrowLeft size={16} />Clientes</button>
     <div className="client-profile"><Avatar initials={iniciais(c.nome)} /><div><Badge tone={c.status === "ativo" ? "success" : "neutral"}>{c.status === "prospect" ? "Em negociação" : `Cliente ${c.status}`}</Badge><h1>{c.nome}</h1><p>{c.documento ?? "Sem documento"} · Cliente desde {data(c.created_at)}</p></div>
       {wa && <a className="btn btn-secondary" href={wa} target="_blank" rel="noreferrer"><MessageCircle size={17} />WhatsApp</a>}
+      <Button onClick={() => setGerar(true)}>Gerar documento</Button>
       <Button variant="primary" icon={<Pencil size={16} />} onClick={() => setEditar(true)}>Editar</Button></div>
+    {gerar && <GerarDocumento clienteId={id} onFechar={() => setGerar(false)} />}
     <Tabs items={["Dados", "Processos", "Financeiro", "Documentos"]} active={aba} onChange={setAba} />
     {aba === "Dados" && <Card><div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(220px,1fr))", gap: 16 }}>{[
       ["Tipo", c.tipo === "PJ" ? "Pessoa jurídica" : "Pessoa física"], ["CPF/CNPJ", c.documento], ["RG / IE", c.rg], ["E-mail", c.email], ["WhatsApp", c.whatsapp], ["Telefone", c.telefone],
@@ -136,7 +142,12 @@ function Funil() {
 /* ================================================================== */
 /* ATENDIMENTO, PORTAL E REUNIÕES                                       */
 
-export function Atendimento() {
+export function Atendimento({ navigate }: { navigate: (r: string) => void }) {
+  const plano = usePlano()
+  if (!plano.tem("whatsapp")) return <div className="page"><PageTitle title="Atendimento" subtitle="Central de conversas com clientes por WhatsApp e e-mail" /><Bloqueado recurso="whatsapp" navigate={navigate} /></div>
+  return <AtendimentoLiberado />
+}
+function AtendimentoLiberado() {
   const conversas = useConsulta<Linha[]>(() => db.from("conversas").select("*, cliente:clientes(nome)").order("ultima_mensagem_em", { ascending: false, nullsFirst: false }).limit(200), [])
   const integ = useConsulta<Linha[]>(() => db.from("integracoes").select("tipo, status").in("tipo", ["whatsapp", "email"]), [])
   const conectados = (integ.dados ?? []).filter((i) => i.status === "conectado").map((i) => i.tipo)
@@ -151,7 +162,10 @@ function PaginaListaConversas({ linhas }: { linhas: Linha[] }) {
   return <div className="notification-list">{linhas.map((c) => <button key={c.id}><span className="notif-icon info"><MessageCircle size={16} /></span><span><strong>{c.cliente?.nome ?? c.contato_nome ?? c.contato_endereco}</strong><small>{c.ultima_mensagem ?? ""} · {dataHora(c.ultima_mensagem_em)}</small></span>{c.nao_lidas > 0 && <Badge tone="gold">{c.nao_lidas}</Badge>}</button>)}</div>
 }
 
-export function Portal() {
+export function Portal({ navigate }: { navigate: (r: string) => void }) {
+  return <div className="page"><PageTitle title="Portal do Cliente" subtitle="Acompanhamento online do caso pelo cliente" /><ComRecurso recurso="portal" navigate={navigate}><PortalLiberado /></ComRecurso></div>
+}
+function PortalLiberado() {
   const clientes = useConsulta<Linha[]>(() => db.from("clientes").select("id, nome, portal_ativo").order("nome"), [])
   const docs = useConsulta<number>(async () => { const r = await db.from("documentos").select("id", { count: "exact", head: true }).eq("visivel_cliente", true); return { data: r.count ?? 0, error: r.error } }, [])
   const ativos = (clientes.dados ?? []).filter((c) => c.portal_ativo).length
@@ -159,8 +173,8 @@ export function Portal() {
     const { error } = await db.from("clientes").update({ portal_ativo: !c.portal_ativo }).eq("id", c.id)
     if (error) aviso(mensagemErro(error)); else { aviso(c.portal_ativo ? "Acesso ao portal desativado" : "Acesso ao portal liberado"); await clientes.recarregar() }
   }
-  return <div className="page">
-    <PageTitle title="Portal do Cliente" subtitle="Escolha quais clientes terão acesso ao acompanhamento online do caso" />
+  return <div>
+    <p className="x-muted" style={{ marginBottom: 14 }}>Escolha quais clientes terão acesso ao acompanhamento online do caso.</p>
     <div className="kpi-grid" style={{ gridTemplateColumns: "repeat(3,1fr)" }}>
       <Card className="kpi-card"><span>Clientes com acesso</span><strong>{ativos}</strong><small>de {(clientes.dados ?? []).length} cadastrados</small></Card>
       <Card className="kpi-card"><span>Documentos visíveis</span><strong>{docs.dados ?? 0}</strong><small>Marcados como visíveis ao cliente</small></Card>

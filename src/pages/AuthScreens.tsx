@@ -101,7 +101,7 @@ function FormCadastro({ irPara, onCadastrado }: { irPara: Ir; onCadastrado: () =
     <div className="auth-duo">
       <Input label="WhatsApp" type="tel" autoComplete="tel" {...campo("telefone")} />
       <Select label="Tamanho do escritório" value={f.porte} onChange={(v) => setF({ ...f, porte: v })}>
-        <option value="pequeno">Até 5 pessoas</option><option value="medio">6 a 20 pessoas</option><option value="grande">Mais de 20</option>
+        <option value="pequeno">Até 2 pessoas (Start)</option><option value="medio">3 a 10 pessoas (Escritório)</option><option value="grande">Mais de 10 (Elite)</option>
       </Select>
     </div>
     <input className="auth-mel" tabIndex={-1} autoComplete="off" aria-hidden {...campo("site")} />

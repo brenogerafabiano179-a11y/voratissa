@@ -3,8 +3,6 @@
 import { clienteServico, cors, dentroDoLimite, emailValido, json, texto } from "../_shared/comum.ts";
 
 const PERFIS = new Set(["socio", "advogado", "estagiario", "financeiro", "correspondente"]);
-// Limite de usuários por porte do plano (correspondentes não contam).
-const LIMITE_USUARIOS: Record<string, number> = { pequeno: 5, medio: 20, grande: 1000 };
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -31,16 +29,19 @@ Deno.serve(async (req) => {
 
   if (!(await dentroDoLimite(`convite:${quem.escritorio_id}`, 30, 3600))) return json({ erro: "limite" }, 429);
 
-  const { data: esc } = await supabase.from("escritorios").select("plano_porte, status").eq("id", quem.escritorio_id).single();
+  const { data: esc } = await supabase.from("escritorios").select("plano, status, usuarios_extras").eq("id", quem.escritorio_id).single();
   if (!esc || !["trialing", "active"].includes(esc.status)) return json({ erro: "assinatura_inativa" }, 402);
-  if (perfil !== "correspondente") {
+  // Limite de usuários do plano (correspondentes não contam). No teste grátis vale o Elite, sem limite.
+  const { data: plano } = await supabase.from("planos").select("max_usuarios").eq("id", esc.status === "trialing" ? "elite" : esc.plano).single();
+  const limite = plano?.max_usuarios == null ? null : plano.max_usuarios + (esc.usuarios_extras ?? 0);
+  if (perfil !== "correspondente" && limite !== null) {
     const { count } = await supabase
       .from("usuarios")
       .select("id", { count: "exact", head: true })
       .eq("escritorio_id", quem.escritorio_id)
       .eq("ativo", true)
       .neq("perfil", "correspondente");
-    if ((count ?? 0) >= (LIMITE_USUARIOS[esc.plano_porte] ?? 5)) return json({ erro: "limite_plano" }, 402);
+    if ((count ?? 0) >= limite) return json({ erro: "limite_plano" }, 402);
   }
 
   const { data: convite, error: erroConvite } = await supabase

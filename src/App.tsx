@@ -4,6 +4,7 @@ import { AuthPage, OnboardingPage } from "./pages/AuthPages"
 import { CarregandoPage, DefinirSenhaPage, SemAcessoPage } from "./pages/AuthScreens"
 import { useSessao } from "./lib/sessao"
 import { Ajuda } from "./real/Apoio"
+import { Importar } from "./real/Importar"
 import { Agenda, FichaProcesso, Inicio, Processos, Publicacoes, Tarefas } from "./real/Trabalho"
 import { Atendimento, Clientes, FichaCliente, Portal, Reunioes } from "./real/Relacionamento"
 import { Audiencias, Calculos, Conhecimento, Diligencias, Documentos, Empresarial, Financeiro, Relatorios, ValoresJudiciais } from "./real/Escritorio"
@@ -32,25 +33,26 @@ export default function App() {
       case "tarefas": return <Tarefas />
       case "clientes": case "captacao": return <Clientes navigate={setRoute} />
       case "cliente": return id ? <FichaCliente key={id} id={id} navigate={setRoute} /> : <Clientes navigate={setRoute} />
-      case "atendimento": return <Atendimento />
-      case "portal": return <Portal />
+      case "atendimento": return <Atendimento navigate={setRoute} />
+      case "portal": return <Portal navigate={setRoute} />
       case "reunioes": return <Reunioes />
       case "documentos": case "contrato": return <Documentos />
       case "financeiro": return <Financeiro />
       case "valores": return <ValoresJudiciais />
       case "calculos": return <Calculos />
-      case "relatorios": return <Relatorios />
+      case "relatorios": return <Relatorios navigate={setRoute} />
       case "empresarial": return <Empresarial navigate={setRoute} />
       case "conhecimento": return <Conhecimento />
       case "audiencias": return <Audiencias navigate={setRoute} />
       case "diligencias": return <Diligencias />
-      case "equipe": return <Equipe />
+      case "equipe": return <Equipe navigate={setRoute} />
       case "seguranca": return <Seguranca />
       case "integracoes": case "api": return <Integracoes />
       case "configuracoes": return <Configuracoes />
-      case "plano": return <Plano />
+      case "plano": return <Plano navigate={setRoute} />
       case "growthfy": return <PainelGrowthfy />
-      case "ia": return <PaginaIA />
+      case "ia": return <PaginaIA navigate={setRoute} />
+      case "importar": return <Importar navigate={setRoute} />
       case "ajuda": return <Ajuda />
       default: return <Inicio navigate={setRoute} />
     }

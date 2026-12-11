@@ -6,6 +6,8 @@ import { useSessao } from "../lib/sessao"
 import { data, dataHora, db, diasAte, iniciais, mensagemErro, moeda, tempoRelativo, useConsulta, type Linha } from "../lib/dados"
 import { aviso, Carregando, EmAtivacao, rotulos, useEscritorio } from "./Base"
 import { AppearanceTab } from "./Apoio"
+import { Bloqueado, NOMES_RECURSO, usePlano, type Plano as TipoPlano } from "../lib/plano"
+import { CheckCircle2, Lock } from "lucide-react"
 import { descreverAcao } from "./Trabalho"
 import { useTheme } from "../theme"
 
@@ -14,8 +16,9 @@ import { useTheme } from "../theme"
 
 const perfis = Object.entries(rotulos.perfil) as [string, string][]
 
-export function Equipe() {
-  const { perfil: meuPerfil, usuarioId, escritorio } = useEscritorio()
+export function Equipe({ navigate }: { navigate: (r: string) => void }) {
+  const { perfil: meuPerfil, usuarioId } = useEscritorio()
+  const plano = usePlano()
   const socio = meuPerfil === "socio"
   const membros = useConsulta<Linha[]>(() => db.from("usuarios").select("*").order("nome"), [])
   const convites = useConsulta<Linha[]>(() => db.from("convites").select("*").eq("status", "pendente").order("created_at", { ascending: false }), [])
@@ -38,18 +41,18 @@ export function Equipe() {
     const { error } = await db.from("convites").update({ status: "cancelado" }).eq("id", c.id)
     aviso(error ? mensagemErro(error) : "Convite cancelado"); await convites.recarregar()
   }
-  const limite = { pequeno: 5, medio: 20, grande: 1000 }[String(escritorio?.plano_porte)] ?? 5
-  const total = (membros.dados ?? []).filter((m) => m.ativo).length + (convites.dados ?? []).length
+  const limite = plano.efetivo?.max_usuarios == null ? 100000 : plano.efetivo.max_usuarios + plano.usuariosExtras
+  const total = (membros.dados ?? []).filter((m) => m.ativo && m.perfil !== "correspondente").length
   return <div className="page">
-    <PageTitle title="Equipe" subtitle={`${(membros.dados ?? []).length} membro(s) · seu plano permite até ${limite >= 1000 ? "usuários ilimitados" : `${limite} usuários`}`} />
+    <PageTitle title="Equipe" subtitle={`${(membros.dados ?? []).length} membro(s) · ${limite >= 100000 ? "usuários ilimitados" : `seu plano permite até ${limite} usuários`}${plano.emTeste ? " durante o teste" : ""}`} />
     {socio && <Card><SectionHeading title="Convidar membro" />
       <div className="form-grid" style={{ gridTemplateColumns: "1fr 1fr 200px auto", alignItems: "end" }}>
         <Input label="Nome" value={nome} onChange={(e) => setNome(e.target.value)} />
         <Input label="E-mail" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
         <Select label="Perfil" value={perfil} onChange={setPerfil}>{perfis.map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select>
-        <Button variant="primary" icon={<UserPlus size={16} />} onClick={convidar} disabled={enviando || total >= limite}>{enviando ? "Enviando..." : "Convidar"}</Button>
+        <Button variant="primary" icon={<UserPlus size={16} />} onClick={convidar} disabled={enviando || (total >= limite && perfil !== "correspondente")}>{enviando ? "Enviando..." : "Convidar"}</Button>
       </div>
-      {total >= limite && <p className="x-muted" style={{ marginTop: 8 }}>Limite de usuários do plano atingido.</p>}
+      {total >= limite && <div style={{ marginTop: 10, display: "flex", gap: 10, alignItems: "center" }}><p className="x-muted">Limite de usuários do plano atingido. Correspondentes não contam no limite.</p><Button onClick={() => navigate("plano")}>Ver planos</Button></div>}
       {erro && <p className="auth-erro">{erro}</p>}
     </Card>}
     <Card style={{ marginTop: 16 }}>
@@ -98,12 +101,16 @@ const catalogo: [string, string, string][] = [
   ["contabilidade", "Contabilidade", "Envio dos lançamentos ao contador"],
 ]
 export function Integracoes() {
+  const plano = usePlano()
   const integ = useConsulta<Linha[]>(() => db.from("integracoes").select("tipo, status, updated_at"), [])
   return <div className="page">
     <PageTitle title="Integrações" subtitle="Conecte o DireitoGest às ferramentas do escritório" />
     <div className="integration-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(260px,1fr))", gap: 14 }}>{catalogo.map(([tipo, nome, desc]) => {
       const i = (integ.dados ?? []).find((x) => x.tipo === tipo)
       return <Card key={tipo}><Plug size={22} /><h3 style={{ marginTop: 10 }}>{nome}</h3><p className="x-muted" style={{ margin: "6px 0 12px" }}>{desc}</p>{i?.status === "conectado" ? <Badge tone="success">Conectado</Badge> : <Badge tone="gold">Em ativação</Badge>}</Card>
+    })}
+      {[["api", "API aberta", "Ligue o DireitoGest a outros sistemas do escritório"]].map(([r, nome, desc]) => {
+        return <Card key={r}><Plug size={22} /><h3 style={{ marginTop: 10 }}>{nome}</h3><p className="x-muted" style={{ margin: "6px 0 12px" }}>{desc}</p>{plano.tem(r) ? <Badge tone="gold">Em ativação</Badge> : <Badge tone="neutral"><Lock size={12} /> Plano Elite</Badge>}</Card>
     })}</div>
   </div>
 }
@@ -159,20 +166,50 @@ export function Configuracoes() {
 /* ================================================================== */
 /* PLANO                                                                */
 
-export function Plano() {
+const gb = (bytes: number) => bytes / 1024 ** 3
+function Barra({ rotulo, usado, maximo, formato = (n: number) => String(n) }: { rotulo: string; usado: number; maximo: number | null; formato?: (n: number) => string }) {
+  const pct = maximo ? Math.min(100, (usado / maximo) * 100) : 0
+  return <div><div style={{ display: "flex", justifyContent: "space-between", fontSize: 13 }}><span>{rotulo}</span><strong>{formato(usado)} {maximo ? `de ${formato(maximo)}` : "(ilimitado)"}</strong></div>
+    <div className="progress"><span style={{ width: `${maximo ? pct : 4}%`, background: pct >= 90 ? "var(--danger, #b42318)" : undefined }} /></div></div>
+}
+
+export function Plano({ navigate }: { navigate: (r: string) => void }) {
   const { escritorio } = useEscritorio()
-  const ass = useConsulta<Linha>(() => db.from("assinaturas").select("*").maybeSingle(), [])
+  const plano = usePlano()
+  const uso = useConsulta<Linha>(() => db.rpc("uso_plano"), [])
   const dias = diasAte(escritorio?.trial_ends_at)
-  const porte = { pequeno: "Pequeno (até 5 usuários)", medio: "Médio (até 20 usuários)", grande: "Grande (usuários ilimitados)" }[String(escritorio?.plano_porte)] ?? escritorio?.plano_porte
-  const nivel = { essencial: "Essencial", profissional: "Profissional", avancado: "Avançado" }[String(escritorio?.plano_nivel)] ?? escritorio?.plano_nivel
+  const u = uso.dados ?? {}
+  const ef = plano.efetivo
+  const todosRecursos = Object.keys(NOMES_RECURSO)
   return <div className="page">
-    <PageTitle title="Plano" subtitle="Seu plano e a situação da assinatura" />
+    <PageTitle title="Plano" subtitle="Seu plano, o uso de cada limite e o que cada plano libera" />
     <div className="kpi-grid" style={{ gridTemplateColumns: "repeat(3,1fr)" }}>
-      <Card className="kpi-card"><span>Porte</span><strong style={{ fontSize: 18 }}>{porte}</strong></Card>
-      <Card className="kpi-card"><span>Nível</span><strong style={{ fontSize: 18 }}>{nivel}</strong></Card>
-      <Card className="kpi-card"><span>Situação</span><strong style={{ fontSize: 18 }}>{escritorio?.status === "trialing" ? "Teste grátis" : escritorio?.status === "active" ? "Assinatura ativa" : escritorio?.status}</strong><small>{escritorio?.status === "trialing" && dias !== null ? `Termina em ${data(escritorio.trial_ends_at)} (${Math.max(0, dias)} dia(s))` : ass.dados?.valor_mensal ? `${moeda(ass.dados.valor_mensal)}/mês` : ""}</small></Card>
+      <Card className="kpi-card"><span>Plano contratado</span><strong style={{ fontSize: 20 }}>{plano.contratado?.nome ?? "—"}</strong><small>{plano.contratado ? `${moeda(plano.contratado.preco_mensal)}/mês` : ""}</small></Card>
+      <Card className="kpi-card"><span>Situação</span><strong style={{ fontSize: 20 }}>{escritorio?.status === "trialing" ? "Teste grátis" : escritorio?.status === "active" ? "Assinatura ativa" : escritorio?.status === "past_due" ? "Pagamento pendente" : escritorio?.status}</strong><small>{escritorio?.status === "trialing" && dias !== null ? `Termina em ${data(escritorio.trial_ends_at)} (${Math.max(0, dias)} dia(s))` : ""}</small></Card>
+      <Card className="kpi-card"><span>Valendo agora</span><strong style={{ fontSize: 20 }}>{ef?.nome ?? "—"}</strong><small>{plano.emTeste ? "No teste grátis tudo fica liberado" : "Recursos e limites do seu plano"}</small></Card>
     </div>
-    <EmAtivacao titulo="Assinatura online em breve" texto="O pagamento por Pix e cartão dentro do sistema está sendo ativado. Durante o teste grátis você usa tudo normalmente." />
+    {ef && <Card style={{ marginBottom: 16 }}><SectionHeading title="Uso do plano" />
+      <div style={{ display: "grid", gap: 14 }}>
+        <Barra rotulo="Usuários" usado={Number(u.usuarios ?? 0)} maximo={ef.max_usuarios == null ? null : ef.max_usuarios + plano.usuariosExtras} />
+        <Barra rotulo="Processos ativos" usado={Number(u.processos_ativos ?? 0)} maximo={ef.max_processos_ativos} />
+        <Barra rotulo="OABs monitoradas" usado={Number(u.oabs ?? 0)} maximo={ef.max_oabs} />
+        <Barra rotulo="Armazenamento de documentos" usado={gb(Number(u.armazenamento_bytes ?? 0))} maximo={ef.armazenamento_gb} formato={(n) => n < 1 && n > 0 ? `${Math.max(1, Math.round(n * 1024))} MB` : `${Math.round(n * 10) / 10} GB`} />
+      </div></Card>}
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 14 }}>{plano.planos.map((p: TipoPlano) => {
+      const atual = p.id === plano.contratado?.id
+      return <Card key={p.id} style={{ border: atual ? "2px solid var(--gold)" : undefined }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}><h3>{p.nome}</h3>{atual && <Badge tone="gold">Seu plano</Badge>}</div>
+        <p style={{ margin: "8px 0 12px" }}><strong style={{ fontSize: 26 }}>{moeda(p.preco_mensal)}</strong><span className="x-muted">/mês</span></p>
+        <p className="x-muted" style={{ fontSize: 13, marginBottom: 10 }}>{p.max_usuarios ? `Até ${p.max_usuarios} usuários (extra: ${moeda(p.preco_usuario_extra)}/mês)` : "Usuários ilimitados"} · {p.max_processos_ativos ? `${p.max_processos_ativos.toLocaleString("pt-BR")} processos ativos` : "processos ilimitados"} · {p.max_oabs ? `${p.max_oabs} OAB(s)` : "OABs ilimitadas"} · {p.armazenamento_gb} GB</p>
+        <div style={{ display: "grid", gap: 6, fontSize: 13 }}>
+          <span><CheckCircle2 size={14} style={{ verticalAlign: -2, color: "var(--success, #2e8b67)" }} /> Processos, prazos, agenda, clientes, documentos e financeiro</span>
+          {todosRecursos.map((r) => p.recursos.includes(r)
+            ? <span key={r}><CheckCircle2 size={14} style={{ verticalAlign: -2, color: "var(--success, #2e8b67)" }} /> {NOMES_RECURSO[r]}</span>
+            : <span key={r} className="x-muted"><Lock size={13} style={{ verticalAlign: -2 }} /> {NOMES_RECURSO[r]}</span>)}
+        </div>
+      </Card>
+    })}</div>
+    <div style={{ marginTop: 16 }}><EmAtivacao titulo="Assinatura online em breve" texto="O pagamento por Pix e cartão dentro do sistema está sendo ativado. Até lá, para assinar ou mudar de plano, fale com o suporte." /></div>
   </div>
 }
 
@@ -182,6 +219,13 @@ export function Plano() {
 export function PainelGrowthfy() {
   const { perfil } = useSessao()
   const p = useConsulta<Linha>(() => db.rpc("painel_growthfy"), [])
+  const planos = usePlano()
+  const { recarregar } = useSessao()
+  const alterarEscritorio = async (id: string, campos: Linha) => {
+    const { error } = await db.from("escritorios").update(campos).eq("id", id)
+    aviso(error ? mensagemErro(error) : "Escritório atualizado")
+    await p.recarregar(); await recarregar()
+  }
   if (!perfil?.is_platform_staff) return <div className="page"><EmptyState title="Área restrita" text="Somente a equipe Growthfy acessa este painel." /></div>
   if (p.carregando) return <div className="page"><Carregando /></div>
   const d = p.dados ?? {}
@@ -198,8 +242,9 @@ export function PainelGrowthfy() {
     <Card><SectionHeading title={`Escritórios (${esc.length})`} />
       {esc.length === 0 ? <EmptyState title="Nenhum escritório" text="Os cadastros do teste grátis aparecem aqui." />
         : <Table headers={["Escritório", "Plano", "Situação", "Usuários", "Processos", "Último acesso"]} rows={esc.map((e) => [
-          <strong key="n">{e.nome}</strong>, `${e.porte} · ${e.nivel}`,
-          <Badge key="s" tone={e.status === "active" ? "success" : e.status === "trialing" ? "gold" : "neutral"}>{e.status === "trialing" ? `Teste até ${data(e.trial_ends_at)}` : e.status}</Badge>,
+          <strong key="n">{e.nome}</strong>,
+          <select key="p" value={e.plano} onChange={(ev) => alterarEscritorio(e.id, { plano: ev.target.value })}>{planos.planos.map((pl) => <option key={pl.id} value={pl.id}>{pl.nome}</option>)}</select>,
+          <div key="s" style={{ display: "grid", gap: 4 }}><select value={e.status} onChange={(ev) => alterarEscritorio(e.id, { status: ev.target.value })}>{[["trialing", "Teste grátis"], ["active", "Ativa (pagante)"], ["past_due", "Pagamento pendente"], ["inactive", "Inativa"], ["suspended", "Suspensa"]].map(([v, t]) => <option key={v} value={v}>{t}</option>)}</select>{e.status === "trialing" && <small className="x-muted">até {data(e.trial_ends_at)}</small>}</div>,
           e.usuarios, e.processos, e.ultimo_acesso ? tempoRelativo(e.ultimo_acesso) : "—",
         ])} />}
     </Card>
@@ -209,8 +254,9 @@ export function PainelGrowthfy() {
 /* ================================================================== */
 /* ASSISTENTE DE IA                                                     */
 
-export function PaginaIA() {
+export function PaginaIA({ navigate }: { navigate: (r: string) => void }) {
+  const plano = usePlano()
   return <div className="page"><PageTitle title="DireitoGest IA" subtitle="Assistente que executa tarefas e tira dúvidas sobre o sistema" />
-    <EmAtivacao titulo="A inteligência artificial está em ativação" texto="Em breve a IA vai resumir processos, sugerir prazos a partir das publicações, redigir peças com os modelos do escritório e responder dúvidas sobre o sistema." /></div>
+    {!plano.tem("ia") ? <Bloqueado recurso="ia" navigate={navigate} /> : <EmAtivacao titulo="A inteligência artificial está em ativação" texto="Em breve a IA vai resumir processos, sugerir prazos a partir das publicações, redigir peças com os modelos do escritório e responder dúvidas sobre o sistema." />}</div>
 }
 

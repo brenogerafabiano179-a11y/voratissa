@@ -4,6 +4,8 @@ import { Avatar, Badge, Button, Card, EmptyState, PageTitle, SectionHeading, Tab
 import { useIdentidade } from "../lib/sessao"
 import { data, dataHora, db, diasAte, formatarCnj, hora, iniciais, mensagemErro, moeda, moedaCurta, somenteDigitos, tempoRelativo, useConsulta, type Linha } from "../lib/dados"
 import { aviso, Carregando, Formulario, PaginaLista, rotuloDe, rotulos, useEscritorio, useGravar, type Campo } from "./Base"
+import { usePlano } from "../lib/plano"
+import { abrirParaImprimir, GerarDocumento } from "./Pecas"
 
 const saudacao = () => { const h = new Date().getHours(); return h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite" }
 const hojeExtenso = () => { const t = new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long", year: "numeric" }); return t.charAt(0).toUpperCase() + t.slice(1) }
@@ -115,8 +117,11 @@ async function salvarProcesso(v: Linha, escritorioId: string, usuarioId: string,
   return novo.id as string
 }
 
+const camposDoPlano = (temSigilo: boolean) => temSigilo ? camposProcesso : camposProcesso.filter((c) => c.chave !== "sigiloso")
+
 export function Processos({ navigate, abrirNovo = false }: { navigate: (r: string) => void; abrirNovo?: boolean }) {
   const { escritorioId, usuarioId } = useEscritorio()
+  const camposProc = camposDoPlano(usePlano().tem("sigilo"))
   const [novo, setNovo] = useState(abrirNovo)
   const [conflitos, setConflitos] = useState<Linha[]>([])
   return <>
@@ -132,10 +137,11 @@ export function Processos({ navigate, abrirNovo = false }: { navigate: (r: strin
         { rotulo: "Situação", render: (l) => <Badge tone={tomStatus(l.status)}>{rotuloDe(rotulos.statusProcesso, l.status)}</Badge>, busca: (l) => l.status },
       ]}
       filtrosRapidos={[{ rotulo: "Todos", teste: () => true }, { rotulo: "Ativos", teste: (l) => l.status === "ativo" }, { rotulo: "Suspensos", teste: (l) => l.status === "suspenso" }, { rotulo: "Encerrados", teste: (l) => l.status === "encerrado" || l.status === "arquivado" }]}
-      campos={camposProcesso}
+      campos={camposProc}
       aoAbrir={(l) => navigate(`processo/${l.id}`)}
+      acoes={<Button onClick={() => navigate("importar")}>Importar planilha</Button>}
     />
-    {novo && <Formulario titulo="Novo processo" campos={camposProcesso} onFechar={() => { setNovo(false); setConflitos([]) }}
+    {novo && <Formulario titulo="Novo processo" campos={camposProc} onFechar={() => { setNovo(false); setConflitos([]) }}
       onSalvar={async (v) => {
         if (v.parte_contraria && conflitos.length === 0) {
           const { data: c } = await db.rpc("verificar_conflito", { p_nome: v.parte_contraria })
@@ -152,7 +158,9 @@ export function Processos({ navigate, abrirNovo = false }: { navigate: (r: strin
 
 export function FichaProcesso({ id, navigate }: { id: string; navigate: (r: string) => void }) {
   const { escritorioId, usuarioId } = useEscritorio()
+  const camposProc = camposDoPlano(usePlano().tem("sigilo"))
   const [aba, setAba] = useState("Resumo")
+  const [gerar, setGerar] = useState(false)
   const [editar, setEditar] = useState(false)
   const proc = useConsulta<Linha>(() => db.from("processos").select(SELECT_PROCESSO).eq("id", id).maybeSingle(), [id])
   useEffect(() => { db.rpc("registrar_acesso_processo", { p_processo_id: id }).then(() => {}) }, [id])
@@ -167,7 +175,7 @@ export function FichaProcesso({ id, navigate }: { id: string; navigate: (r: stri
       <div><span className="process-number">{p.numero_cnj || "Sem número"}</span><h1 style={{ font: "600 24px Fraunces, serif"}}>{p.titulo || `${p.cliente?.nome ?? "Cliente"} × ${p.parte_contraria ?? "—"}`}</h1>
         <div className="process-tags"><Badge tone={tomStatus(p.status)}>{rotuloDe(rotulos.statusProcesso, p.status)}</Badge>{p.area && <Badge tone="neutral">{p.area}</Badge>}{p.fase && <Badge tone="info">{p.fase}</Badge>}{p.sigiloso && <Badge tone="gold"><Lock size={12} /> Sigiloso</Badge>}{p.risco && <Badge tone="warning">Risco {rotuloDe(rotulos.risco, p.risco)}</Badge>}</div>
       </div>
-      <Button icon={<Pencil size={16} />} onClick={() => setEditar(true)}>Editar dados</Button>
+      <div style={{ display: "flex", gap: 8 }}><Button onClick={() => setGerar(true)}>Gerar documento</Button><Button icon={<Pencil size={16} />} onClick={() => setEditar(true)}>Editar dados</Button></div>
     </Card>
     <Tabs items={["Resumo", "Andamentos", "Prazos", "Tarefas", "Partes", "Documentos", "Comentários", "Financeiro"]} active={aba} onChange={setAba} />
     {aba === "Resumo" && <Card><div className="detail-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(220px,1fr))", gap: 16 }}>{[
@@ -190,7 +198,8 @@ export function FichaProcesso({ id, navigate }: { id: string; navigate: (r: stri
     {aba === "Financeiro" && <PaginaLista embutido titulo="Lançamentos do processo" tabela="lancamentos" filtro={filtroProc} ordem={{ coluna: "vencimento" }} nomeItem="lançamento" extrasGravar={(v) => ({ ...extras(), cliente_id: v.cliente_id ?? p.cliente_id })}
       vazio={{ titulo: "Nenhum lançamento", texto: "Honorários, custas e despesas deste processo aparecem aqui e no Financeiro." }}
       colunas={colunasLancamento} campos={camposLancamento} />}
-    {editar && <Formulario titulo="Editar processo" campos={camposProcesso} inicial={p} onFechar={() => setEditar(false)}
+    {gerar && <GerarDocumento processoId={id} clienteId={p.cliente_id ?? undefined} onFechar={() => setGerar(false)} />}
+    {editar && <Formulario titulo="Editar processo" campos={camposProc} inicial={p} onFechar={() => setEditar(false)}
       onSalvar={async (v) => { await salvarProcesso(v, escritorioId, usuarioId, id); aviso("Processo atualizado"); await proc.recarregar() }}
       onExcluir={async () => { const { error } = await db.from("processos").delete().eq("id", id); if (error) throw error; aviso("Processo excluído"); navigate("processos") }} />}
   </div>
@@ -452,11 +461,11 @@ export function ListaDocumentos({ filtro, extras, embutido = false }: { filtro?:
     extrasGravar={(v) => ({ ...(extras?.() ?? {}), criado_por: usuarioId, tipo: v.tipo ?? "outro" })}
     vazio={{ titulo: "Nenhum documento", texto: "Envie PDFs, contratos, procurações e provas. Eles ficam organizados por cliente e processo." }}
     colunas={[
-      { rotulo: "Nome", render: (l) => <div><strong>{l.nome}</strong><br /><small className="x-muted">{l.tamanho_bytes ? `${Math.max(1, Math.round(l.tamanho_bytes / 1024))} KB` : "Registro sem arquivo"}</small></div>, busca: (l) => l.nome },
+      { rotulo: "Nome", render: (l) => <div><strong>{l.nome}</strong><br /><small className="x-muted">{l.tamanho_bytes ? `${Math.max(1, Math.round(l.tamanho_bytes / 1024))} KB` : l.conteudo_html ? "Gerado no DireitoGest" : "Registro sem arquivo"}</small></div>, busca: (l) => l.nome },
       { rotulo: "Tipo", render: (l) => <Badge tone="neutral">{l.tipo}</Badge> },
       { rotulo: "Vínculo", render: (l) => l.processo?.numero_cnj ?? l.cliente?.nome ?? "—" },
       { rotulo: "Enviado em", render: (l) => dataHora(l.created_at) },
-      { rotulo: "", render: (l) => l.storage_path ? <Button variant="ghost" onClick={(e) => { e.stopPropagation(); abrir(l) }}>Abrir</Button> : null },
+      { rotulo: "", render: (l) => l.storage_path ? <Button variant="ghost" onClick={(e) => { e.stopPropagation(); abrir(l) }}>Abrir</Button> : l.conteudo_html ? <Button variant="ghost" onClick={(e) => { e.stopPropagation(); abrirParaImprimir(l.nome, l.conteudo_html) }}>Abrir</Button> : null },
     ]}
     campos={[
       { chave: "nome", rotulo: "Nome do documento", obrigatorio: true, largo: true },

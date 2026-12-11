@@ -4,20 +4,31 @@ import { Badge, Button, Card, Input, PageTitle, SectionHeading, Select, Table, T
 import { data, dataHora, db, hojeISO, mensagemErro, moeda, moedaCurta, useConsulta, type Linha } from "../lib/dados"
 import { aviso, Carregando, PaginaLista, rotulos, useEscritorio } from "./Base"
 import { camposLancamento, colunasLancamento, ListaDocumentos } from "./Trabalho"
+import { ComRecurso } from "../lib/plano"
+import { GerarDocumento, VARIAVEIS } from "./Pecas"
 
 /* ================================================================== */
 /* DOCUMENTOS                                                           */
 
 export function Documentos() {
   const [aba, setAba] = useState("Arquivos")
+  const [gerar, setGerar] = useState<string | null>(null)
   return <div className="page">
     <PageTitle title="Documentos" subtitle="Arquivos e modelos do escritório" />
     <Tabs items={["Arquivos", "Modelos"]} active={aba} onChange={setAba} />
     {aba === "Arquivos" && <ListaDocumentos embutido />}
-    {aba === "Modelos" && <PaginaLista embutido titulo="Modelos de documento" tabela="modelos_documento" ordem={{ coluna: "nome", asc: true }} nomeItem="modelo"
-      vazio={{ titulo: "Nenhum modelo salvo", texto: "Guarde suas petições, contratos e procurações padrão para reaproveitar. Use {{cliente}} e {{processo}} onde o texto muda." }}
-      colunas={[{ rotulo: "Modelo", render: (l) => l.nome }, { rotulo: "Categoria", render: (l) => l.categoria }, { rotulo: "Área", render: (l) => l.area ?? "—" }, { rotulo: "Atualizado", render: (l) => data(l.updated_at) }]}
-      campos={[{ chave: "nome", rotulo: "Nome do modelo", obrigatorio: true }, { chave: "categoria", rotulo: "Categoria", tipo: "lista", obrigatorio: true, opcoes: [["Petição", "Petição"], ["Contrato", "Contrato"], ["Procuração", "Procuração"], ["Notificação", "Notificação"], ["Parecer", "Parecer"], ["Outro", "Outro"]] }, { chave: "area", rotulo: "Área", tipo: "lista", opcoes: rotulos.areas }, { chave: "conteudo_html", rotulo: "Texto do modelo", tipo: "area", obrigatorio: true }]} />}
+    {aba === "Modelos" && <><PaginaLista embutido titulo="Modelos de documento" tabela="modelos_documento" ordem={{ coluna: "nome", asc: true }} nomeItem="modelo"
+      vazio={{ titulo: "Nenhum modelo salvo", texto: "Guarde suas petições, contratos e procurações padrão para reaproveitar." }}
+      acoes={<Button onClick={() => setGerar("")}>Gerar documento</Button>}
+      aoAbrir={(l) => { if (l.escritorio_id) return false; setGerar(l.id) }}
+      colunas={[{ rotulo: "Modelo", render: (l) => <div><strong>{l.nome}</strong><br /><small className="x-muted">{l.escritorio_id ? "Do escritório" : "Padrão do DireitoGest"}</small></div>, busca: (l) => l.nome }, { rotulo: "Categoria", render: (l) => l.categoria }, { rotulo: "Área", render: (l) => l.area ?? "—" }, { rotulo: "Usos", render: (l) => l.usos ?? 0 },
+        { rotulo: "", render: (l) => <Button variant="primary" onClick={(e) => { e.stopPropagation(); setGerar(l.id) }}>Gerar</Button> }]}
+      campos={[{ chave: "nome", rotulo: "Nome do modelo", obrigatorio: true }, { chave: "categoria", rotulo: "Categoria", tipo: "lista", obrigatorio: true, opcoes: [["Petição", "Petição"], ["Contrato", "Contrato"], ["Procuração", "Procuração"], ["Notificação", "Notificação"], ["Parecer", "Parecer"], ["Outro", "Outro"]] }, { chave: "area", rotulo: "Área", tipo: "lista", opcoes: rotulos.areas }, { chave: "conteudo_html", rotulo: "Texto do modelo", tipo: "area", obrigatorio: true }]} />
+      <Card style={{ marginTop: 16 }}><SectionHeading title="Variáveis para usar nos modelos" />
+        <p className="x-muted" style={{ marginBottom: 10 }}>Escreva a variável entre chaves duplas no texto do modelo. Ao gerar o documento, ela é trocada pelo dado do cadastro.</p>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(260px,1fr))", gap: "6px 16px", fontSize: 13 }}>{VARIAVEIS.map(([k, d]) => <div key={k}><code>{`{{${k}}}`}</code> <span className="x-muted">{d}</span></div>)}</div>
+      </Card></>}
+    {gerar !== null && <GerarDocumento modeloId={gerar || undefined} onFechar={() => setGerar(null)} />}
   </div>
 }
 
@@ -169,7 +180,7 @@ export function Calculos() {
 /* ================================================================== */
 /* RELATÓRIOS                                                           */
 
-export function Relatorios() {
+export function Relatorios({ navigate }: { navigate: (r: string) => void }) {
   const r = useConsulta<Linha>(async () => {
     const [proc, prazos, lanc, cli] = await Promise.all([
       db.from("processos").select("area, status, resultado, created_at").limit(10000),
@@ -195,12 +206,12 @@ export function Relatorios() {
       <Card className="kpi-card"><span>Prazos cumpridos no prazo</span><strong>{concluidos.length ? `${Math.round((noPrazo / concluidos.length) * 100)}%` : "—"}</strong><small>{concluidos.length} concluído(s)</small></Card>
       <Card className="kpi-card"><span>Resultado (recebido − pago)</span><strong>{moedaCurta(receita - despesa)}</strong><small>{moeda(receita)} recebidos</small></Card>
     </div>
-    <div className="report-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+    <ComRecurso recurso="bi" navigate={navigate}><div className="report-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
       <Card><SectionHeading title="Processos por área" /><Barras itens={agrupar(d.proc, "area")} /></Card>
       <Card><SectionHeading title="Processos por situação" /><Barras itens={agrupar(d.proc, "status")} /></Card>
       <Card><SectionHeading title="Resultados obtidos" /><Barras itens={agrupar(d.proc.filter((p: Linha) => p.resultado), "resultado")} /></Card>
       <Card><SectionHeading title="Origem dos clientes" /><Barras itens={agrupar(d.cli, "origem")} /></Card>
-    </div>
+    </div></ComRecurso>
   </div>
 }
 

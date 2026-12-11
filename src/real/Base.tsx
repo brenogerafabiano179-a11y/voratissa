@@ -207,7 +207,8 @@ export function PaginaLista({ titulo, subtitulo, tabela, select = "*", ordem, fi
   vazio: { titulo: string; texto: string }
   topo?: (linhas: Linha[]) => ReactNode
   acoes?: ReactNode
-  aoAbrir?: (l: Linha) => void
+  /** Ao clicar na linha. Devolva false para abrir o formulário de edição. */
+  aoAbrir?: (l: Linha) => void | boolean
   extrasGravar?: (v: Linha) => Linha
   filtrosRapidos?: { rotulo: string; teste: (l: Linha) => boolean }[]
   /** Dentro de outra tela (ex.: aba do processo): sem título de página. */
@@ -253,7 +254,7 @@ export function PaginaLista({ titulo, subtitulo, tabela, select = "*", ordem, fi
       {erro && <p className="auth-erro">{erro}</p>}
       {carregando ? <Carregando /> : visiveis.length === 0
         ? <EmptyState title={linhas.length ? "Nada encontrado" : vazio.titulo} text={linhas.length ? "Tente outro termo de busca ou filtro." : vazio.texto} action={linhas.length ? undefined : <Button variant="primary" icon={<Plus size={17} />} onClick={() => setEditando(null)}>Adicionar {nomeItem}</Button>} />
-        : <Table headers={colunas.map((c) => c.rotulo)} rows={visiveis.map((l) => colunas.map((c) => c.render(l)))} onRow={(i) => aoAbrir ? aoAbrir(visiveis[i]) : setEditando(visiveis[i])} />}
+        : <Table headers={colunas.map((c) => c.rotulo)} rows={visiveis.map((l) => colunas.map((c) => c.render(l)))} onRow={(i) => { if (!aoAbrir || aoAbrir(visiveis[i]) === false) setEditando(visiveis[i]) }} />}
     </Card>
     {editando !== undefined && <Formulario
       titulo={editando ? `Editar ${nomeItem}` : `Novo ${nomeItem}`}

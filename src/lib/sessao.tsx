@@ -85,8 +85,7 @@ const NOMES_PERFIL: Record<string, string> = {
   financeiro: "Financeiro",
   correspondente: "Correspondente",
 }
-const NOMES_PORTE: Record<string, string> = { pequeno: "Pequeno", medio: "Médio", grande: "Grande" }
-const NOMES_NIVEL: Record<string, string> = { essencial: "Essencial", profissional: "Profissional", avancado: "Avançado" }
+export const NOMES_PLANO: Record<string, string> = { start: "Start", escritorio: "Escritório", elite: "Elite" }
 
 /** Dados de exibição do usuário logado. */
 export function useIdentidade() {
@@ -103,7 +102,7 @@ export function useIdentidade() {
     perfil: NOMES_PERFIL[perfil.perfil] ?? perfil.perfil,
     oab: perfil.oab_numero ? `OAB/${perfil.oab_uf ?? ""} ${perfil.oab_numero}` : "",
     escritorio: e?.nome ?? "",
-    plano: e ? `${NOMES_PORTE[e.plano_porte]} · ${NOMES_NIVEL[e.plano_nivel]}` : "",
+    plano: e ? `Plano ${NOMES_PLANO[(e as { plano?: string }).plano ?? "start"] ?? ""}` : "",
     diasTeste: dias,
     cidade: [e?.cidade, e?.uf].filter(Boolean).join("/"),
   }
