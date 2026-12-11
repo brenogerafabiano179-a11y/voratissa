@@ -1,10 +1,26 @@
-import { useEffect, useState } from "react"
+import { lazy, Suspense, useEffect, useState } from "react"
 import { AppShell } from "./components/AppShell"
 import { AuthPage, OnboardingPage } from "./pages/AuthPages"
 import { CarregandoPage, DefinirSenhaPage, SemAcessoPage } from "./pages/AuthScreens"
 import { useSessao } from "./lib/sessao"
 import { Ajuda } from "./real/Apoio"
 import { Importar } from "./real/Importar"
+
+const Landing = lazy(() => import("./landing/Landing"))
+
+function useCaminho() {
+  const [caminho, setCaminho] = useState(window.location.pathname)
+  useEffect(() => {
+    const mudou = () => setCaminho(window.location.pathname)
+    window.addEventListener("popstate", mudou)
+    return () => window.removeEventListener("popstate", mudou)
+  }, [])
+  const ir = (c: string, substituir = false) => {
+    if (substituir) window.history.replaceState(null, "", c); else window.history.pushState(null, "", c)
+    setCaminho(c.split("?")[0])
+  }
+  return { caminho, ir }
+}
 import { Agenda, FichaProcesso, Inicio, Processos, Publicacoes, Tarefas } from "./real/Trabalho"
 import { Atendimento, Clientes, FichaCliente, Portal, Reunioes } from "./real/Relacionamento"
 import { Audiencias, Calculos, Conhecimento, Diligencias, Documentos, Empresarial, Financeiro, Relatorios, ValoresJudiciais } from "./real/Escritorio"
@@ -13,10 +29,21 @@ import { Configuracoes, Equipe, Integracoes, PaginaIA, PainelGrowthfy, Plano, Se
 export default function App() {
   const [route, setRoute] = useState("inicio")
   const { carregando, sessao, perfil, definirSenha } = useSessao()
+  const { caminho, ir } = useCaminho()
   useEffect(() => { window.scrollTo(0, 0); document.querySelector(".content")?.scrollTo(0, 0) }, [route])
+  const publica = caminho === "/" || caminho === ""
+  const telaAuth = ["/entrar", "/cadastro", "/recuperar-senha"].includes(caminho)
+  useEffect(() => { if (sessao && !definirSenha && telaAuth) ir("/app", true) }, [sessao, definirSenha, telaAuth]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Site público: a landing page abre na hora, sem esperar a sessão.
+  if (publica && !definirSenha) return <Suspense fallback={<div style={{ minHeight: "100vh", background: "#0F1B33" }} />}><Landing logado={Boolean(sessao)} /></Suspense>
   if (carregando) return <CarregandoPage />
   if (definirSenha) return <DefinirSenhaPage />
-  if (!sessao) return <AuthPage onCadastrado={() => setRoute("onboarding")} />
+  if (!sessao) {
+    const params = new URLSearchParams(window.location.search)
+    const porte = { start: "pequeno", escritorio: "medio", elite: "grande" }[params.get("plano") ?? ""]
+    return <AuthPage key={caminho} onCadastrado={() => setRoute("onboarding")} modoInicial={caminho === "/cadastro" ? "cadastro" : caminho === "/recuperar-senha" ? "recuperar" : "entrar"} porteInicial={porte} />
+  }
   if (!perfil?.escritorio) return <SemAcessoPage motivo="Sua conta não está ligada a um escritório ativo" />
   if (perfil.escritorio.status === "inactive" || perfil.escritorio.status === "suspended") return <SemAcessoPage motivo="O período de teste deste escritório terminou" />
   if (route === "onboarding") return <OnboardingPage navigate={setRoute} />

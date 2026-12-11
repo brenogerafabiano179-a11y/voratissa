@@ -10,7 +10,7 @@ const UFS = "AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO R
 
 function Marca() {
   return <div className="auth-brand">
-    <Logo />
+    <a href="/" className="auth-voltar" aria-label="Voltar ao site do DireitoGest"><Logo /></a>
     <div className="auth-quote"><span>“</span><h1>Advogar é transformar complexidade em justiça.</h1><p>A tecnologia cuida do caminho.</p></div>
     <div className="auth-trust"><ShieldCheck size={18} />Dados no Brasil, isolados por escritório e com sigilo por processo</div>
   </div>
@@ -20,13 +20,21 @@ function Erro({ texto }: { texto: string }) {
   return texto ? <p className="auth-erro" role="alert">{texto}</p> : null
 }
 
-export function AuthPage({ onCadastrado }: { onCadastrado: () => void }) {
-  const [modo, setModo] = useState<"entrar" | "cadastro" | "recuperar">("entrar")
+type Modo = "entrar" | "cadastro" | "recuperar"
+const CAMINHO: Record<Modo, string> = { entrar: "/entrar", cadastro: "/cadastro", recuperar: "/recuperar-senha" }
+
+export function AuthPage({ onCadastrado, modoInicial = "entrar", porteInicial }: { onCadastrado: () => void; modoInicial?: Modo; porteInicial?: string }) {
+  const [modo, setModoBruto] = useState<Modo>(modoInicial)
+  const setModo = (m: Modo) => {
+    setModoBruto(m)
+    if (window.location.pathname !== CAMINHO[m]) window.history.replaceState(null, "", CAMINHO[m])
+  }
   return <div className="auth-page">
     <Marca />
     <div className="auth-form-wrap">
+      <a href="/" className="auth-voltar-site"><ArrowLeft size={15} /> Voltar ao site</a>
       {modo === "entrar" && <FormEntrar irPara={setModo} />}
-      {modo === "cadastro" && <FormCadastro irPara={setModo} onCadastrado={onCadastrado} />}
+      {modo === "cadastro" && <FormCadastro irPara={setModo} onCadastrado={onCadastrado} porteInicial={porteInicial} />}
       {modo === "recuperar" && <FormRecuperar irPara={setModo} />}
     </div>
   </div>
@@ -64,8 +72,8 @@ function FormEntrar({ irPara }: { irPara: Ir }) {
   </form>
 }
 
-function FormCadastro({ irPara, onCadastrado }: { irPara: Ir; onCadastrado: () => void }) {
-  const [f, setF] = useState({ nome: "", email: "", senha: "", nomeEscritorio: "", telefone: "", oabNumero: "", oabUf: "ES", porte: "pequeno", site: "" })
+function FormCadastro({ irPara, onCadastrado, porteInicial }: { irPara: Ir; onCadastrado: () => void; porteInicial?: string }) {
+  const [f, setF] = useState({ nome: "", email: "", senha: "", nomeEscritorio: "", telefone: "", oabNumero: "", oabUf: "ES", porte: ["pequeno", "medio", "grande"].includes(porteInicial ?? "") ? porteInicial! : "pequeno", site: "" })
   const [aceite, setAceite] = useState(false)
   const [erro, setErro] = useState("")
   const [enviando, setEnviando] = useState(false)
