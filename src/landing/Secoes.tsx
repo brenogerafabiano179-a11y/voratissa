@@ -437,22 +437,23 @@ export function Migracao() {
 type IdPlano = "start" | "escritorio" | "elite"
 type Faixa = 3 | 10 | 30
 const FAIXAS: Faixa[] = [3, 10, 30]
-const LIMITES: Record<Faixa, string> = { 3: "Até 500 processos ativos · 3 OABs · 20 GB", 10: "Até 2.000 processos ativos · 10 OABs · 100 GB", 30: "Até 10.000 processos ativos · 30 OABs · 500 GB" }
+const LIMITES: Record<Faixa, string> = { 3: "500 processos ativos · 3 OABs monitoradas · 20 GB · 300 ações de IA/mês", 10: "2.000 processos ativos · 10 OABs monitoradas · 100 GB · 1.000 ações de IA/mês", 30: "10.000 processos ativos · 30 OABs monitoradas · 500 GB · 3.000 ações de IA/mês" }
+const LIMITES_ELITE: Record<Faixa, string> = { 3: "Processos ilimitados · 3 OABs monitoradas · 50 GB · 600 ações de IA/mês", 10: "Processos ilimitados · 10 OABs monitoradas · 250 GB · 2.000 ações de IA/mês", 30: "Processos ilimitados · 30 OABs monitoradas · 1 TB · 6.000 ações de IA/mês" }
 const NIVEIS: { id: IdPlano; nome: string; desc: string; precos: Record<Faixa, number>; itens: [string, boolean?][] }[] = [
   {
     id: "start", nome: "Start", precos: { 3: 97, 10: 197, 30: 397 },
-    desc: "Os recursos principais para organizar a rotina do escritório.",
-    itens: [["Processos, partes e andamentos"], ["Prazos em dias úteis e agenda"], ["Clientes e funil de atendimento"], ["Documentos e modelos com variáveis"], ["Financeiro e honorários"], ["Tarefas e registro de horas"], ["Importação por planilha"]],
+    desc: "Tudo o que o escritório precisa para funcionar, já com as IAs do DireitoGest.",
+    itens: [["Processos, partes e andamentos"], ["Prazos em dias úteis e agenda"], ["Clientes e funil de atendimento"], ["Documentos e modelos com variáveis"], ["Financeiro e honorários"], ["Tarefas e registro de horas"], ["Importação por planilha"], ["DireitoGest IA (Executora e Suporte)", true], ["Captura de publicações pela OAB", true]],
   },
   {
     id: "escritorio", nome: "Escritório", precos: { 3: 297, 10: 497, 30: 897 },
-    desc: "Tudo do Start, com relatórios, controle e atendimento ao cliente.",
-    itens: [["Tudo do Start"], ["Relatórios e indicadores"], ["Processos sigilosos"], ["Metas da equipe"], ["DireitoGest IA", true], ["Integração com WhatsApp", true], ["Portal do cliente", true], ["Assinatura eletrônica", true]],
+    desc: "Tudo do Start, com relatórios, mais controle e atendimento ao cliente.",
+    itens: [["Tudo do Start"], ["Relatórios e indicadores"], ["Processos sigilosos"], ["Metas da equipe"], ["Campos personalizados"], ["Portal do cliente", true], ["Integração com WhatsApp", true], ["Assinatura eletrônica", true]],
   },
   {
     id: "elite", nome: "Elite", precos: { 3: 597, 10: 997, 30: 1697 },
     desc: "Todos os recursos da plataforma, para quem precisa de controle total.",
-    itens: [["Tudo do Escritório"], ["Campos personalizados"], ["Fluxos automáticos"], ["Jurimetria", true], ["API para integrações", true], ["Marca própria", true], ["Controladoria jurídica", true]],
+    itens: [["Tudo do Escritório"], ["Processos ilimitados"], ["O dobro de armazenamento e de ações de IA"], ["Fluxos automáticos"], ["Jurimetria", true], ["API para integrações", true], ["Marca própria", true], ["Controladoria jurídica", true]],
   },
 ]
 const real = (v: number) => v.toLocaleString("pt-BR", { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 })
@@ -474,7 +475,7 @@ function LinhaPlanos({ n, anual, atraso = 0 }: { n: typeof NIVEIS[number]; anual
           <div className="lp-users"><Users size={16} />Até {f} usuários</div>
           <div className="lp-price"><small>R$</small><strong>{anual ? real(Math.round((total / 12) * 100) / 100) : real(preco)}</strong><span>/mês</span></div>
           <p className="lp-price-sub">{anual ? <>R$ {real(total)} por ano · <b>economia de R$ {real(preco * 2)}</b></> : "Cobrança mensal"}</p>
-          <p className="lp-limites">{LIMITES[f]}</p>
+          <p className="lp-limites">{(n.id === "elite" ? LIMITES_ELITE : LIMITES)[f]}</p>
           <a className={`lp-btn ${pop || n.id === "elite" ? "lp-btn-gold" : "lp-btn-navy"}`} href={LINKS.plano(n.id, f)}>Começar teste grátis</a>
         </Rv>
       })}
@@ -503,9 +504,9 @@ export function Planos() {
         if (todos) document.getElementById("planos")?.scrollIntoView()
       }}>{todos ? <>Ver menos planos <Minus size={17} /></> : <>Ver mais planos <Plus size={17} /></>}</button>
       <div className="lp-terms">
-        <span><BadgeCheck size={16} />7 dias grátis</span><span><BadgeCheck size={16} />Sem taxa de ativação</span><span><BadgeCheck size={16} />Sem fidelidade</span><span><BadgeCheck size={16} />Usuário adicional por R$ 39/mês</span>
+        <span><BadgeCheck size={16} />7 dias grátis</span><span><BadgeCheck size={16} />Sem taxa de ativação</span><span><BadgeCheck size={16} />Sem fidelidade</span><span><BadgeCheck size={16} />Usuário adicional por R$ 29/mês</span>
       </div>
-      <p className="lp-plan-note">Precisou de mais pessoas do que o plano permite? Adicione usuários por R$ 39 por mês cada, ou passe para a faixa seguinte. Recursos marcados como “em breve” ainda estão em desenvolvimento e serão liberados nos planos indicados quando ficarem prontos.</p>
+      <p className="lp-plan-note">Precisou de mais pessoas do que o plano permite? Adicione usuários por R$ 29 por mês cada, ou passe para a faixa seguinte. Acima de 30 usuários, cada pessoa a mais custa R$ 20 por mês. Recursos marcados como “em breve” ainda estão em desenvolvimento e serão liberados nos planos indicados quando ficarem prontos.</p>
     </div>
   </section>
 }
@@ -545,7 +546,7 @@ const FAQ: [string, string][] = [
   ["Como funciona o controle de acesso da equipe?", "Cada pessoa tem o próprio login e um perfil de permissão. Assim, cada membro vê e altera apenas o que faz sentido para a função dele, e as ações ficam registradas."],
   ["Meus dados ficam seguros?", "A plataforma usa conexão criptografada, acesso autenticado e isolamento dos dados de cada escritório. A segurança foi pensada desde a base, com atenção aos princípios da LGPD."],
   ["Existe taxa de ativação ou fidelidade?", "Não. Não há taxa de ativação nem contrato de fidelidade. Você pode cancelar quando quiser."],
-  ["Posso adicionar mais usuários?", "Sim. Cada plano tem uma faixa de usuários (até 3, até 10 ou até 30), e é possível adicionar usuários extras por R$ 39 por mês cada ou passar para a faixa seguinte."],
+  ["Posso adicionar mais usuários?", "Sim. Cada plano tem uma faixa de usuários (até 3, até 10 ou até 30), e é possível adicionar usuários extras por R$ 29 por mês cada ou passar para a faixa seguinte. Acima de 30 usuários, cada usuário a mais custa R$ 20 por mês."],
   ["O DireitoGest captura publicações?", "A captura de publicações pela OAB está em desenvolvimento e será lançada em breve. Hoje você registra os andamentos e prazos diretamente no processo."],
   ["Posso trocar de plano depois?", "Sim. Você pode mudar os recursos ou a quantidade de usuários conforme o escritório cresce, sem perder nenhum dado."],
 ]
