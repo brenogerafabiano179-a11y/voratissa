@@ -11,7 +11,7 @@ import { fmt, fmtSemana, simularPrazo } from "./prazo"
 export const LINKS = {
   entrar: "/entrar",
   cadastro: "/cadastro",
-  plano: (p: "start" | "escritorio" | "elite") => `/cadastro?plano=${p}`,
+  plano: (p: "start" | "escritorio" | "elite", usuarios: number) => `/cadastro?plano=${p}&usuarios=${usuarios}`,
 }
 
 /** Bloco que aparece suavemente ao entrar na tela. */
@@ -435,54 +435,77 @@ export function Migracao() {
 /* ------------------------------------------------------------------ */
 
 type IdPlano = "start" | "escritorio" | "elite"
-const PLANOS: { id: IdPlano; nome: string; preco: number; usuarios: string; desc: string; itens: [string, boolean?][] }[] = [
+type Faixa = 3 | 10 | 30
+const FAIXAS: Faixa[] = [3, 10, 30]
+const LIMITES: Record<Faixa, string> = { 3: "Até 500 processos ativos · 3 OABs · 20 GB", 10: "Até 2.000 processos ativos · 10 OABs · 100 GB", 30: "Até 10.000 processos ativos · 30 OABs · 500 GB" }
+const NIVEIS: { id: IdPlano; nome: string; desc: string; precos: Record<Faixa, number>; itens: [string, boolean?][] }[] = [
   {
-    id: "start", nome: "Start", preco: 97, usuarios: "Até 2 usuários",
-    desc: "Para o advogado autônomo ou a dupla que quer sair da planilha e organizar a rotina.",
-    itens: [["Processos, partes e andamentos"], ["Prazos em dias úteis e agenda"], ["Clientes e funil de atendimento"], ["Documentos e modelos com variáveis"], ["Financeiro e honorários"], ["Tarefas e registro de horas"], ["Importação por planilha"], ["Até 300 processos ativos · 1 OAB · 10 GB"]],
+    id: "start", nome: "Start", precos: { 3: 97, 10: 197, 30: 397 },
+    desc: "Os recursos principais para organizar a rotina do escritório.",
+    itens: [["Processos, partes e andamentos"], ["Prazos em dias úteis e agenda"], ["Clientes e funil de atendimento"], ["Documentos e modelos com variáveis"], ["Financeiro e honorários"], ["Tarefas e registro de horas"], ["Importação por planilha"]],
   },
   {
-    id: "escritorio", nome: "Escritório", preco: 297, usuarios: "Até 10 usuários",
-    desc: "Para escritórios em crescimento que precisam de equipe alinhada e números na mão.",
-    itens: [["Tudo do Start"], ["Relatórios e indicadores"], ["Processos sigilosos"], ["Metas da equipe"], ["Até 2.000 processos ativos · 5 OABs · 100 GB"], ["DireitoGest IA", true], ["Integração com WhatsApp", true], ["Portal do cliente", true], ["Assinatura eletrônica", true]],
+    id: "escritorio", nome: "Escritório", precos: { 3: 297, 10: 497, 30: 897 },
+    desc: "Tudo do Start, com relatórios, controle e atendimento ao cliente.",
+    itens: [["Tudo do Start"], ["Relatórios e indicadores"], ["Processos sigilosos"], ["Metas da equipe"], ["DireitoGest IA", true], ["Integração com WhatsApp", true], ["Portal do cliente", true], ["Assinatura eletrônica", true]],
   },
   {
-    id: "elite", nome: "Elite", preco: 697, usuarios: "Usuários ilimitados",
-    desc: "Para escritórios estruturados que precisam de escala, personalização e controle.",
-    itens: [["Tudo do Escritório"], ["Processos e OABs ilimitados · 500 GB"], ["Campos personalizados"], ["Fluxos automáticos"], ["Jurimetria", true], ["API para integrações", true], ["Marca própria", true], ["Controladoria jurídica", true]],
+    id: "elite", nome: "Elite", precos: { 3: 597, 10: 997, 30: 1697 },
+    desc: "Todos os recursos da plataforma, para quem precisa de controle total.",
+    itens: [["Tudo do Escritório"], ["Campos personalizados"], ["Fluxos automáticos"], ["Jurimetria", true], ["API para integrações", true], ["Marca própria", true], ["Controladoria jurídica", true]],
   },
 ]
 const real = (v: number) => v.toLocaleString("pt-BR", { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 })
 
+function LinhaPlanos({ n, anual, atraso = 0 }: { n: typeof NIVEIS[number]; anual: boolean; atraso?: number }) {
+  return <div className={`lp-nivel ${n.id}`}>
+    <Rv className="lp-nivel-head">
+      <div><h3>{n.nome}</h3><p>{n.desc}</p></div>
+      <ul>{n.itens.map(([t, breve]) => <li key={t}><Check size={15} /><span>{t}</span>{breve && <span className="s">EM BREVE</span>}</li>)}</ul>
+    </Rv>
+    <div className="lp-plans">
+      {FAIXAS.map((f, i) => {
+        const preco = n.precos[f]
+        const total = preco * 10
+        const pop = n.id === "escritorio" && f === 10
+        return <Rv key={f} d={atraso + i * 80} className={`lp-plan ${pop ? "pop" : ""} ${n.id === "elite" ? "elite" : ""}`}>
+          {pop && <span className="lp-pop">MAIS POPULAR</span>}
+          <span className="lp-plan-nome">{n.nome}</span>
+          <div className="lp-users"><Users size={16} />Até {f} usuários</div>
+          <div className="lp-price"><small>R$</small><strong>{anual ? real(Math.round((total / 12) * 100) / 100) : real(preco)}</strong><span>/mês</span></div>
+          <p className="lp-price-sub">{anual ? <>R$ {real(total)} por ano · <b>economia de R$ {real(preco * 2)}</b></> : "Cobrança mensal"}</p>
+          <p className="lp-limites">{LIMITES[f]}</p>
+          <a className={`lp-btn ${pop || n.id === "elite" ? "lp-btn-gold" : "lp-btn-navy"}`} href={LINKS.plano(n.id, f)}>Começar teste grátis</a>
+        </Rv>
+      })}
+    </div>
+  </div>
+}
+
 export function Planos() {
   const [anual, setAnual] = useState(false)
+  const [todos, setTodos] = useState(false)
   return <section className="lp-sec" id="planos" aria-labelledby="lp-pl" style={{ background: "#F3F0E8" }}>
     <div className="lp-wrap" style={{ textAlign: "center" }}>
-      <Cabeca centro olho="Planos" titulo={<span id="lp-pl">Escolha o plano do tamanho do seu escritório.</span>} texto="Teste grátis por 7 dias com todos os recursos disponíveis. Sem cartão de crédito." />
+      <Cabeca centro olho="Planos" titulo={<span id="lp-pl">Pague pelo que o seu escritório usa.</span>} texto="Escolha os recursos de que precisa e quantas pessoas vão usar. Um escritório pequeno pode ter todos os recursos sem pagar o preço de um grande. Teste grátis por 7 dias, sem cartão de crédito." />
       <div className="lp-toggle" role="group" aria-label="Forma de pagamento">
         <button className={!anual ? "on" : ""} aria-pressed={!anual} onClick={() => setAnual(false)}>Mensal</button>
         <button className={anual ? "on" : ""} aria-pressed={anual} onClick={() => setAnual(true)}>Anual <em>2 meses grátis</em></button>
       </div>
-      <div className="lp-plans" style={{ textAlign: "left" }}>
-        {PLANOS.map((p, i) => {
-          const total = p.preco * 10
-          const mes = total / 12
-          return <Rv key={p.id} d={i * 90} className={`lp-plan ${p.id === "escritorio" ? "pop" : ""} ${p.id === "elite" ? "elite" : ""}`}>
-            {p.id === "escritorio" && <span className="lp-pop">MAIS POPULAR</span>}
-            <h3>{p.nome}</h3>
-            <p className="desc">{p.desc}</p>
-            <div className="lp-price"><small>R$</small><strong>{anual ? real(Math.round(mes * 100) / 100) : real(p.preco)}</strong><span>/mês</span></div>
-            <p className="lp-price-sub">{anual ? <>R$ {real(total)} por ano · <b>economia de R$ {real(p.preco * 2)}</b></> : "Cobrança mensal"}</p>
-            <div className="lp-users"><Users size={16} />{p.usuarios}</div>
-            <ul>{p.itens.map(([t, breve]) => <li key={t}><Check size={16} /><span>{t}</span>{breve && <span className="s">EM BREVE</span>}</li>)}</ul>
-            <a className={`lp-btn ${p.id === "escritorio" ? "lp-btn-gold" : p.id === "elite" ? "lp-btn-gold" : "lp-btn-navy"}`} href={LINKS.plano(p.id)}>Começar teste grátis</a>
-          </Rv>
-        })}
+      <div style={{ textAlign: "left" }}>
+        <LinhaPlanos n={NIVEIS[0]} anual={anual} />
+        <div id="lp-mais-planos" hidden={!todos}>
+          {todos && NIVEIS.slice(1).map((n) => <LinhaPlanos key={n.id} n={n} anual={anual} />)}
+        </div>
       </div>
+      <button className="lp-btn lp-btn-ghost lp-ver-mais" aria-expanded={todos} aria-controls="lp-mais-planos" onClick={() => {
+        setTodos(!todos)
+        if (todos) document.getElementById("planos")?.scrollIntoView()
+      }}>{todos ? <>Ver menos planos <Minus size={17} /></> : <>Ver mais planos <Plus size={17} /></>}</button>
       <div className="lp-terms">
-        <span><BadgeCheck size={16} />7 dias grátis</span><span><BadgeCheck size={16} />Sem taxa de ativação</span><span><BadgeCheck size={16} />Sem fidelidade</span><span><BadgeCheck size={16} />Usuário adicional por R$ 29/mês</span>
+        <span><BadgeCheck size={16} />7 dias grátis</span><span><BadgeCheck size={16} />Sem taxa de ativação</span><span><BadgeCheck size={16} />Sem fidelidade</span><span><BadgeCheck size={16} />Usuário adicional por R$ 39/mês</span>
       </div>
-      <p className="lp-plan-note">Recursos marcados como “em breve” ainda estão em desenvolvimento e serão liberados nos planos indicados quando ficarem prontos.</p>
+      <p className="lp-plan-note">Precisou de mais pessoas do que o plano permite? Adicione usuários por R$ 39 por mês cada, ou passe para a faixa seguinte. Recursos marcados como “em breve” ainda estão em desenvolvimento e serão liberados nos planos indicados quando ficarem prontos.</p>
     </div>
   </section>
 }
@@ -522,9 +545,9 @@ const FAQ: [string, string][] = [
   ["Como funciona o controle de acesso da equipe?", "Cada pessoa tem o próprio login e um perfil de permissão. Assim, cada membro vê e altera apenas o que faz sentido para a função dele, e as ações ficam registradas."],
   ["Meus dados ficam seguros?", "A plataforma usa conexão criptografada, acesso autenticado e isolamento dos dados de cada escritório. A segurança foi pensada desde a base, com atenção aos princípios da LGPD."],
   ["Existe taxa de ativação ou fidelidade?", "Não. Não há taxa de ativação nem contrato de fidelidade. Você pode cancelar quando quiser."],
-  ["Posso adicionar mais usuários?", "Sim. Cada plano inclui uma quantidade de usuários, e é possível adicionar usuários extras por R$ 29 por mês cada. O plano Elite já tem usuários ilimitados."],
+  ["Posso adicionar mais usuários?", "Sim. Cada plano tem uma faixa de usuários (até 3, até 10 ou até 30), e é possível adicionar usuários extras por R$ 39 por mês cada ou passar para a faixa seguinte."],
   ["O DireitoGest captura publicações?", "A captura de publicações pela OAB está em desenvolvimento e será lançada em breve. Hoje você registra os andamentos e prazos diretamente no processo."],
-  ["Posso trocar de plano depois?", "Sim. Você pode mudar de plano conforme o escritório cresce, sem perder nenhum dado."],
+  ["Posso trocar de plano depois?", "Sim. Você pode mudar os recursos ou a quantidade de usuários conforme o escritório cresce, sem perder nenhum dado."],
 ]
 
 export function Faq() {

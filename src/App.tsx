@@ -41,7 +41,7 @@ export default function App() {
   if (definirSenha) return <DefinirSenhaPage />
   if (!sessao) {
     const params = new URLSearchParams(window.location.search)
-    const porte = { start: "pequeno", escritorio: "medio", elite: "grande" }[params.get("plano") ?? ""]
+    const porte = { "3": "pequeno", "10": "medio", "30": "grande" }[params.get("usuarios") ?? ""] ?? { start: "pequeno", escritorio: "medio", elite: "grande" }[params.get("plano") ?? ""]
     return <AuthPage key={caminho} onCadastrado={() => setRoute("onboarding")} modoInicial={caminho === "/cadastro" ? "cadastro" : caminho === "/recuperar-senha" ? "recuperar" : "entrar"} porteInicial={porte} />
   }
   if (!perfil?.escritorio) return <SemAcessoPage motivo="Sua conta não está ligada a um escritório ativo" />

@@ -369,6 +369,29 @@
 .lp-terms svg { color: var(--ok); }
 .lp-plan-note { margin: 18px auto 0; max-width: 760px; text-align: center; font-size: 13px; color: #4B5466; }
 
+.lp-nivel { margin-top: 48px; }
+.lp-nivel-head { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 32px; align-items: start; padding: 28px 30px; border-radius: 18px; background: #fff; border: 1px solid var(--li); }
+.lp-nivel.elite .lp-nivel-head { background: var(--n); border-color: var(--n); color: #E8ECF3; }
+.lp-nivel-head h3 { font: 600 28px var(--serif); color: var(--n); }
+.lp-nivel.elite .lp-nivel-head h3 { color: #fff; }
+.lp-nivel-head p { color: var(--mu); font-size: 15px; margin-top: 6px; }
+.lp-nivel.elite .lp-nivel-head p { color: #A9B4C7; }
+.lp-nivel-head ul { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 22px; }
+.lp-nivel-head li { display: flex; gap: 9px; align-items: center; font-size: 14px; }
+.lp-nivel-head li svg { color: var(--g); flex: none; }
+.lp-nivel-head li .s { font: 700 9px/1 var(--sans); letter-spacing: .1em; padding: 4px 6px; border-radius: 4px; background: #F6EEDB; color: #6E5418; white-space: nowrap; }
+.lp-nivel.elite .lp-nivel-head li .s { background: rgba(201,162,74,.2); color: var(--g2); }
+.lp-nivel .lp-plans { margin-top: 18px; }
+.lp-nivel .lp-plan { padding: 28px 26px; }
+.lp-plan-nome { font: 600 13px var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--g); }
+.lp-nivel .lp-users { margin-top: 10px; background: transparent; padding: 0; font: 600 22px var(--serif); color: var(--n); }
+.lp-nivel .lp-users svg { color: var(--g); }
+.lp-nivel .lp-plan.elite .lp-users { color: #fff; background: transparent; }
+.lp-limites { font-size: 13px; color: var(--mu); margin: 18px 0 22px; padding-top: 16px; border-top: 1px solid var(--li); flex: 1; }
+.lp-plan.elite .lp-limites { color: #A9B4C7; border-top-color: rgba(255,255,255,.1); }
+.lp-ver-mais { margin-top: 40px; }
+#lp-mais-planos:not([hidden]) .lp-nivel { animation: lp-fade .5s ease both; }
+
 /* Fundadores */
 .lp-found { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 60px; align-items: center; padding: 64px; border-radius: 24px; background: var(--wh); border: 1px solid var(--li); position: relative; overflow: hidden; }
 .lp-found::after { content: "§"; position: absolute; right: -10px; bottom: -120px; font: 600 380px/1 var(--serif); color: rgba(201,162,74,.08); pointer-events: none; }
@@ -425,6 +448,7 @@
   .lp-soon { grid-template-columns: 1fr 1fr; }
   .lp-float.f1 { left: 8px; } .lp-float.f2 { right: 8px; }
   .lp-found { padding: 44px; }
+  .lp-nivel-head { grid-template-columns: minmax(0, 1fr); gap: 18px; }
 }
 @media (max-width: 760px) {
   .lp-sec { padding: 84px 0; }
@@ -461,6 +485,8 @@
   .lp-stage { padding: 14px; }
   .lp-rep { grid-template-columns: 1fr; }
   .lp-found { padding: 30px 22px; }
+  .lp-nivel-head { padding: 22px; }
+  .lp-nivel-head ul { grid-template-columns: minmax(0, 1fr); }
   .lp-mig > div { padding-right: 0; padding-bottom: 28px; }
   .lp-layers { height: 320px; }
   .lp-day-list::before { display: none; }
