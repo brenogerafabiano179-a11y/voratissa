@@ -82,7 +82,7 @@ export default function App() {
       case "growthfy": return <PainelGrowthfy />
       case "ia": return <PaginaIA navigate={setRoute} />
       case "importar": return <Importar navigate={setRoute} />
-      case "ajuda": return <Ajuda />
+      case "ajuda": return <Ajuda navigate={setRoute} />
       default: return <Inicio navigate={setRoute} />
     }
   })()

@@ -2,7 +2,8 @@ import { useState } from "react"
 import { useSessao } from "../lib/sessao"
 import { supabase } from "../lib/supabase"
 import { VERSAO_DOCUMENTOS, VERSAO_LEGIVEL } from "../legal/documentos"
-import { BookOpen, ChevronRight, Mail } from "lucide-react"
+import { BookOpen, ChevronRight, Mail, Search } from "lucide-react"
+import { ARTIGOS, CATEGORIAS } from "./ajudaArtigos"
 import { Button, Card, PageTitle, SectionHeading } from "../components/ui"
 
 export function AppearanceTab({ theme, setTheme }: { theme: string; setTheme: (t: string) => void }) {
@@ -13,41 +14,48 @@ export function ShortcutsContent() {
   return <div className="x-shortcuts modal-body">{[["Ctrl / ⌘ + K", "Buscar processos, clientes e documentos"], ["N", "Criar novo item"], ["T", "Alternar tema claro/escuro"], ["?", "Ver estes atalhos"], ["Esc", "Fechar janelas"]].map(([k, d]) => <div key={k}><kbd>{k}</kbd><span>{d}</span></div>)}</div>
 }
 
-const topicos: [string, [string, string][]][] = [
-  ["Primeiros passos", [
-    ["Como configuro o escritório?", "Vá em Configurações → Escritório e preencha nome, CNPJ, cidade e UF. A UF é usada no cálculo de prazos (feriados estaduais)."],
-    ["Como convido minha equipe?", "Em Equipe, informe nome, e-mail e perfil. A pessoa recebe um e-mail para criar a senha. Sócios podem mudar o perfil ou desativar membros."],
-    ["O que cada perfil pode fazer?", "Sócio: tudo. Advogado: processos, clientes, prazos e documentos. Estagiário: igual ao advogado, sem financeiro e sem processos sigilosos. Financeiro: lançamentos e cobranças."],
-  ]],
-  ["Processos e prazos", [
-    ["Como cadastro um processo?", "Em Processos → Novo processo. Informe o número CNJ, o cliente e a parte contrária. O sistema verifica conflito de interesses com os nomes já cadastrados."],
-    ["Como o prazo é calculado?", "Ao cadastrar um prazo, informe a data da intimação e a quantidade de dias. O DireitoGest conta só dias úteis, pula feriados nacionais, estaduais e o recesso forense (20/12 a 20/01), e cria um prazo interno 2 dias úteis antes."],
-    ["O que é processo sigiloso?", "Marque “Processo sigiloso” no cadastro. Só quem está vinculado ao processo e os sócios conseguem vê-lo."],
-  ]],
-  ["Financeiro", [
-    ["Como registro honorários?", "Em Financeiro → Lançamentos, crie uma receita com valor e vencimento. Quando o cliente pagar, clique em “Marcar pago”. Lançamentos vencidos viram “em atraso” sozinhos."],
-    ["Como conto as horas trabalhadas?", "Clique no cronômetro no topo da tela para iniciar e de novo para parar. O tempo vai para Financeiro → Timesheet."],
-  ]],
-  ["Segurança", [
-    ["Meus dados estão seguros?", "Cada escritório só vê os próprios dados, os acessos ficam registrados em Segurança e LGPD e os dados ficam em servidores no Brasil."],
-  ]],
-]
-
-export function Ajuda() {
+export function Ajuda({ navigate }: { navigate: (r: string) => void }) {
+  const [busca, setBusca] = useState("")
+  const [categoria, setCategoria] = useState<string | null>(null)
   const [aberto, setAberto] = useState<string | null>(null)
+  const termo = normalizarBusca(busca)
+  const lista = ARTIGOS.filter((a) => termo
+    ? normalizarBusca([a.titulo, ...a.texto, ...(a.passos ?? [])].join(" ")).includes(termo)
+    : !categoria || a.categoria === categoria)
+  const nomeCategoria = (id: string) => CATEGORIAS.find(([c]) => c === id)?.[1] ?? ""
   return <div className="page">
-    <PageTitle title="Central de Ajuda" subtitle="Respostas rápidas sobre o uso do DireitoGest" />
-    <div style={{ display: "grid", gap: 16 }}>{topicos.map(([titulo, perguntas]) => <Card key={titulo}><SectionHeading title={titulo} />
-      {perguntas.map(([p, r]) => <div key={p} style={{ borderTop: "1px solid var(--border)", padding: "12px 0" }}>
-        <button onClick={() => setAberto(aberto === p ? null : p)} style={{ display: "flex", alignItems: "center", gap: 8, width: "100%", border: 0, background: "transparent", textAlign: "left", fontWeight: 600 }}><BookOpen size={16} />{p}<ChevronRight size={16} style={{ marginLeft: "auto", transform: aberto === p ? "rotate(90deg)" : undefined }} /></button>
-        {aberto === p && <p className="x-muted" style={{ marginTop: 8 }}>{r}</p>}
-      </div>)}
-    </Card>)}
+    <PageTitle title="Central de Ajuda" subtitle="Como usar cada parte do DireitoGest, passo a passo" />
+    <Card style={{ marginBottom: 16 }}>
+      <label className="ajuda-busca"><Search size={18} /><input value={busca} onChange={(e) => { setBusca(e.target.value); setAberto(null) }} placeholder="Buscar na ajuda: prazo, procuração, importar, equipe..." aria-label="Buscar na ajuda" /></label>
+      {!termo && <div className="ajuda-cats" role="group" aria-label="Assuntos">
+        <button className={!categoria ? "on" : ""} onClick={() => { setCategoria(null); setAberto(null) }}>Todos</button>
+        {CATEGORIAS.map(([id, nome]) => <button key={id} className={categoria === id ? "on" : ""} onClick={() => { setCategoria(id); setAberto(null) }}>{nome}</button>)}
+      </div>}
+    </Card>
+    <div style={{ display: "grid", gap: 16 }}>
+      <Card>
+        <SectionHeading title={termo ? `${lista.length} resultado(s) para "${busca.trim()}"` : categoria ? nomeCategoria(categoria) : "Todos os artigos"} />
+        {lista.length === 0 && <p className="x-muted">Nada encontrado. Tente outra palavra, como "prazo", "documento" ou "financeiro".</p>}
+        {lista.map((a) => <div key={a.id} style={{ borderTop: "1px solid var(--border)", padding: "12px 0" }}>
+          <button aria-expanded={aberto === a.id} onClick={() => setAberto(aberto === a.id ? null : a.id)} style={{ display: "flex", alignItems: "center", gap: 8, width: "100%", border: 0, background: "transparent", textAlign: "left", fontWeight: 600, color: "inherit", cursor: "pointer" }}>
+            <BookOpen size={16} style={{ flex: "none" }} /><span>{a.titulo}</span>
+            {(termo || !categoria) && <span className="x-muted" style={{ fontWeight: 400, fontSize: 12.5, marginLeft: 8 }}>{nomeCategoria(a.categoria)}</span>}
+            <ChevronRight size={16} style={{ marginLeft: "auto", flex: "none", transform: aberto === a.id ? "rotate(90deg)" : undefined }} />
+          </button>
+          {aberto === a.id && <div className="ajuda-artigo">
+            {a.texto.map((t, i) => <p key={i}>{t}</p>)}
+            {a.passos && <ol>{a.passos.map((p, i) => <li key={i}>{p}</li>)}</ol>}
+            {a.rota && <Button onClick={() => navigate(a.rota!)}>{a.rotuloRota ?? "Abrir"} <ChevronRight size={15} /></Button>}
+          </div>}
+        </div>)}
+      </Card>
       <DocumentosLegais />
-      <Card><SectionHeading title="Ainda precisa de ajuda?" /><p className="x-muted"><Mail size={15} style={{ verticalAlign: "middle" }} /> Fale com o suporte da Growthfy Tech pelo e-mail do seu cadastro.</p></Card>
+      <Card><SectionHeading title="Ainda precisa de ajuda?" /><p className="x-muted"><Mail size={15} style={{ verticalAlign: "middle" }} /> Fale com o suporte da Growthfy Tech pelo e-mail do seu cadastro. A assistente de suporte com IA, que responde dúvidas sobre o sistema, está em ativação.</p></Card>
     </div>
   </div>
 }
+
+const normalizarBusca = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim()
 
 function DocumentosLegais() {
   const { perfil, recarregar } = useSessao()

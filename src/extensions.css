@@ -298,3 +298,14 @@ kbd { font: 600 12px "Inter", sans-serif; background: var(--surface-2); border: 
 
 /* Cadastro: nota sobre o teste */
 .auth-nota { font-size: 13px; color: var(--muted, #667085); margin: -4px 0 4px; }
+
+/* Central de Ajuda */
+.ajuda-busca { display: flex; align-items: center; gap: 10px; border: 1px solid var(--border); border-radius: 10px; padding: 0 14px; background: var(--surface, transparent); }
+.ajuda-busca input { flex: 1; border: 0; background: transparent; padding: 12px 0; font: inherit; color: inherit; outline: none; }
+.ajuda-busca:focus-within { border-color: var(--gold, #C9A24A); }
+.ajuda-cats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.ajuda-cats button { border: 1px solid var(--border); background: transparent; color: inherit; border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+.ajuda-cats button.on { background: var(--gold, #C9A24A); border-color: var(--gold, #C9A24A); color: #0F1B33; font-weight: 600; }
+.ajuda-artigo { padding: 10px 0 4px 24px; display: grid; gap: 10px; justify-items: start; }
+.ajuda-artigo p { margin: 0; color: var(--muted, #667085); line-height: 1.6; }
+.ajuda-artigo ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; line-height: 1.55; }
