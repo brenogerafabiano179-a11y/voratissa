@@ -195,7 +195,7 @@ export function Plano({ navigate }: { navigate: (r: string) => void }) {
         <Barra rotulo="Processos ativos" usado={Number(u.processos_ativos ?? 0)} maximo={ef.max_processos_ativos} />
         <Barra rotulo="OABs monitoradas" usado={Number(u.oabs ?? 0)} maximo={ef.max_oabs} />
         {ef.max_acoes_ia != null && <p className="x-muted" style={{ fontSize: 13 }}>DireitoGest IA: até {ef.max_acoes_ia.toLocaleString("pt-BR")} ações por mês</p>}
-        <Barra rotulo="Armazenamento de documentos" usado={gb(Number(u.armazenamento_bytes ?? 0))} maximo={ef.armazenamento_gb} formato={(n) => n < 1 && n > 0 ? `${Math.max(1, Math.round(n * 1024))} MB` : `${Math.round(n * 10) / 10} GB`} />
+        <Barra rotulo="Armazenamento de documentos" usado={gb(Number(u.armazenamento_bytes ?? 0))} maximo={ef.armazenamento_gb} formato={(n) => n < 1 && n > 0 ? `${Math.max(1, Math.round(n * 1024))} MB` : n >= 1024 ? `${Math.round((n / 1024) * 10) / 10} TB` : `${Math.round(n * 10) / 10} GB`} />
       </div></Card>}
     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(280px,1fr))", gap: 14 }}>{(["start", "escritorio", "elite"] as const).map((nivel) => {
       const doNivel = plano.planos.filter((p: TipoPlano) => p.nivel === nivel)
