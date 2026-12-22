@@ -85,7 +85,12 @@ const NOMES_PERFIL: Record<string, string> = {
   financeiro: "Financeiro",
   correspondente: "Correspondente",
 }
-export const NOMES_PLANO: Record<string, string> = { start: "Start", escritorio: "Escritório", elite: "Elite" }
+const NIVEIS: Record<string, string> = { start: "Start", escritorio: "Escritório", elite: "Elite" }
+/** "escritorio_10" → "Escritório 10" (rótulo curto do menu) */
+export function nomePlanoCurto(id?: string | null) {
+  const [nivel, faixa] = (id ?? "start_3").split("_")
+  return `${NIVEIS[nivel] ?? ""}${faixa ? ` (até ${faixa})` : ""}`
+}
 
 /** Dados de exibição do usuário logado. */
 export function useIdentidade() {
@@ -102,7 +107,7 @@ export function useIdentidade() {
     perfil: NOMES_PERFIL[perfil.perfil] ?? perfil.perfil,
     oab: perfil.oab_numero ? `OAB/${perfil.oab_uf ?? ""} ${perfil.oab_numero}` : "",
     escritorio: e?.nome ?? "",
-    plano: e ? `Plano ${NOMES_PLANO[(e as { plano?: string }).plano ?? "start"] ?? ""}` : "",
+    plano: e ? `Plano ${nomePlanoCurto((e as { plano?: string }).plano)}` : "",
     diasTeste: dias,
     cidade: [e?.cidade, e?.uf].filter(Boolean).join("/"),
   }

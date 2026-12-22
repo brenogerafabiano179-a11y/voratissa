@@ -42,7 +42,7 @@ export default function App() {
   if (!sessao) {
     const params = new URLSearchParams(window.location.search)
     const porte = { "3": "pequeno", "10": "medio", "30": "grande" }[params.get("usuarios") ?? ""] ?? { start: "pequeno", escritorio: "medio", elite: "grande" }[params.get("plano") ?? ""]
-    return <AuthPage key={caminho} onCadastrado={() => setRoute("onboarding")} modoInicial={caminho === "/cadastro" ? "cadastro" : caminho === "/recuperar-senha" ? "recuperar" : "entrar"} porteInicial={porte} />
+    return <AuthPage key={caminho} onCadastrado={() => setRoute("onboarding")} modoInicial={caminho === "/cadastro" ? "cadastro" : caminho === "/recuperar-senha" ? "recuperar" : "entrar"} porteInicial={porte} nivelInicial={params.get("plano") ?? undefined} />
   }
   if (!perfil?.escritorio) return <SemAcessoPage motivo="Sua conta não está ligada a um escritório ativo" />
   if (perfil.escritorio.status === "inactive" || perfil.escritorio.status === "suspended") return <SemAcessoPage motivo="O período de teste deste escritório terminou" />

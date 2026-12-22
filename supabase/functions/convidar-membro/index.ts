@@ -31,8 +31,8 @@ Deno.serve(async (req) => {
 
   const { data: esc } = await supabase.from("escritorios").select("plano, status, usuarios_extras").eq("id", quem.escritorio_id).single();
   if (!esc || !["trialing", "active"].includes(esc.status)) return json({ erro: "assinatura_inativa" }, 402);
-  // Limite de usuários do plano (correspondentes não contam). No teste grátis vale o Elite, sem limite.
-  const { data: plano } = await supabase.from("planos").select("max_usuarios").eq("id", esc.status === "trialing" ? "elite" : esc.plano).single();
+  // Limite de usuários do plano (correspondentes não contam). No teste grátis vale o Elite da mesma faixa de usuários.
+  const { data: plano } = await supabase.from("planos").select("max_usuarios").eq("id", esc.plano).single();
   const limite = plano?.max_usuarios == null ? null : plano.max_usuarios + (esc.usuarios_extras ?? 0);
   if (perfil !== "correspondente" && limite !== null) {
     const { count } = await supabase

@@ -29,6 +29,7 @@ Deno.serve(async (req) => {
   const oabNumero = texto(body.oabNumero, 12).replace(/\D/g, "");
   const oabUf = texto(body.oabUf, 2).toUpperCase();
   const porte = ["pequeno", "medio", "grande"].includes(String(body.porte)) ? String(body.porte) : "pequeno";
+  const nivel = ["start", "escritorio", "elite"].includes(String(body.nivel)) ? String(body.nivel) : "escritorio";
 
   if (nome.length < 3 || !emailValido(email) || senha.length < 8 || nomeEscritorio.length < 2) return json({ erro: "invalido" }, 400);
   if (oabUf && !UFS.has(oabUf)) return json({ erro: "invalido" }, 400);
@@ -64,6 +65,7 @@ Deno.serve(async (req) => {
     p_oab_uf: oabUf || null,
     p_porte: porte,
     p_politica_versao: POLITICA_VERSAO,
+    p_nivel: nivel,
   });
   if (erroRpc) {
     console.error("[cadastro] criar_escritorio_teste falhou", erroRpc.message);

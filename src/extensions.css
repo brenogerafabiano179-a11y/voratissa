@@ -295,3 +295,6 @@ kbd { font: 600 12px "Inter", sans-serif; background: var(--surface-2); border: 
 .auth-form-wrap { position: relative; }
 .auth-voltar-site { position: absolute; top: 24px; left: 28px; display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; text-decoration: none; }
 .auth-voltar-site:hover { color: var(--text); }
+
+/* Cadastro: nota sobre o teste */
+.auth-nota { font-size: 13px; color: var(--muted, #667085); margin: -4px 0 4px; }

@@ -6,7 +6,7 @@ import { useSessao } from "../lib/sessao"
 import { data, dataHora, db, diasAte, iniciais, mensagemErro, moeda, tempoRelativo, useConsulta, type Linha } from "../lib/dados"
 import { aviso, Carregando, EmAtivacao, rotulos, useEscritorio } from "./Base"
 import { AppearanceTab } from "./Apoio"
-import { Bloqueado, NOMES_RECURSO, usePlano, type Plano as TipoPlano } from "../lib/plano"
+import { Bloqueado, NOMES_NIVEL, NOMES_RECURSO, usePlano, type Plano as TipoPlano } from "../lib/plano"
 import { CheckCircle2, Lock } from "lucide-react"
 import { descreverAcao } from "./Trabalho"
 import { useTheme } from "../theme"
@@ -194,17 +194,26 @@ export function Plano({ navigate }: { navigate: (r: string) => void }) {
         <Barra rotulo="Usuários" usado={Number(u.usuarios ?? 0)} maximo={ef.max_usuarios == null ? null : ef.max_usuarios + plano.usuariosExtras} />
         <Barra rotulo="Processos ativos" usado={Number(u.processos_ativos ?? 0)} maximo={ef.max_processos_ativos} />
         <Barra rotulo="OABs monitoradas" usado={Number(u.oabs ?? 0)} maximo={ef.max_oabs} />
+        {ef.max_acoes_ia != null && <p className="x-muted" style={{ fontSize: 13 }}>DireitoGest IA: até {ef.max_acoes_ia.toLocaleString("pt-BR")} ações por mês</p>}
         <Barra rotulo="Armazenamento de documentos" usado={gb(Number(u.armazenamento_bytes ?? 0))} maximo={ef.armazenamento_gb} formato={(n) => n < 1 && n > 0 ? `${Math.max(1, Math.round(n * 1024))} MB` : `${Math.round(n * 10) / 10} GB`} />
       </div></Card>}
-    <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 14 }}>{plano.planos.map((p: TipoPlano) => {
-      const atual = p.id === plano.contratado?.id
-      return <Card key={p.id} style={{ border: atual ? "2px solid var(--gold)" : undefined }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}><h3>{p.nome}</h3>{atual && <Badge tone="gold">Seu plano</Badge>}</div>
-        <p style={{ margin: "8px 0 12px" }}><strong style={{ fontSize: 26 }}>{moeda(p.preco_mensal)}</strong><span className="x-muted">/mês</span></p>
-        <p className="x-muted" style={{ fontSize: 13, marginBottom: 10 }}>{p.max_usuarios ? `Até ${p.max_usuarios} usuários (extra: ${moeda(p.preco_usuario_extra)}/mês)` : "Usuários ilimitados"} · {p.max_processos_ativos ? `${p.max_processos_ativos.toLocaleString("pt-BR")} processos ativos` : "processos ilimitados"} · {p.max_oabs ? `${p.max_oabs} OAB(s)` : "OABs ilimitadas"} · {p.armazenamento_gb} GB</p>
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(280px,1fr))", gap: 14 }}>{(["start", "escritorio", "elite"] as const).map((nivel) => {
+      const doNivel = plano.planos.filter((p: TipoPlano) => p.nivel === nivel)
+      const base = doNivel[0]
+      if (!base) return null
+      const meu = plano.contratado?.nivel === nivel
+      return <Card key={nivel} style={{ border: meu ? "2px solid var(--gold)" : undefined }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}><h3>{NOMES_NIVEL[nivel]}</h3>{meu && <Badge tone="gold">Seu plano</Badge>}</div>
+        <div style={{ display: "grid", gap: 6, margin: "12px 0" }}>{doNivel.map((p: TipoPlano) => {
+          const atual = p.id === plano.contratado?.id
+          return <div key={p.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 10px", borderRadius: 8, background: atual ? "rgba(201,162,74,.14)" : "var(--surface-2, rgba(127,127,127,.06))", fontWeight: atual ? 600 : 400 }}>
+            <span>Até {p.faixa_usuarios} usuários</span><span><strong>{moeda(p.preco_mensal)}</strong><span className="x-muted">/mês</span></span>
+          </div>
+        })}</div>
+        <p className="x-muted" style={{ fontSize: 12.5, marginBottom: 10 }}>{base.max_processos_ativos ? "500 a 10.000 processos ativos conforme a faixa" : "Processos ilimitados"} · usuário extra {moeda(29)}/mês ({moeda(20)} acima de 30)</p>
         <div style={{ display: "grid", gap: 6, fontSize: 13 }}>
           <span style={linha}><CheckCircle2 size={14} style={{ flex: "none", color: "var(--success, #2e8b67)" }} /> Processos, prazos, agenda, clientes, documentos e financeiro</span>
-          {todosRecursos.map((r) => p.recursos.includes(r)
+          {todosRecursos.map((r) => base.recursos.includes(r)
             ? <span key={r} style={linha}><CheckCircle2 size={14} style={{ flex: "none", color: "var(--success, #2e8b67)" }} /> {NOMES_RECURSO[r]}</span>
             : <span key={r} className="x-muted" style={linha}><Lock size={13} style={{ flex: "none" }} /> {NOMES_RECURSO[r]}</span>)}
         </div>

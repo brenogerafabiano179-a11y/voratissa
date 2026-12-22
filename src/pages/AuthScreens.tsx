@@ -23,7 +23,7 @@ function Erro({ texto }: { texto: string }) {
 type Modo = "entrar" | "cadastro" | "recuperar"
 const CAMINHO: Record<Modo, string> = { entrar: "/entrar", cadastro: "/cadastro", recuperar: "/recuperar-senha" }
 
-export function AuthPage({ onCadastrado, modoInicial = "entrar", porteInicial }: { onCadastrado: () => void; modoInicial?: Modo; porteInicial?: string }) {
+export function AuthPage({ onCadastrado, modoInicial = "entrar", porteInicial, nivelInicial }: { onCadastrado: () => void; modoInicial?: Modo; porteInicial?: string; nivelInicial?: string }) {
   const [modo, setModoBruto] = useState<Modo>(modoInicial)
   const setModo = (m: Modo) => {
     setModoBruto(m)
@@ -34,7 +34,7 @@ export function AuthPage({ onCadastrado, modoInicial = "entrar", porteInicial }:
     <div className="auth-form-wrap">
       <a href="/" className="auth-voltar-site"><ArrowLeft size={15} /> Voltar ao site</a>
       {modo === "entrar" && <FormEntrar irPara={setModo} />}
-      {modo === "cadastro" && <FormCadastro irPara={setModo} onCadastrado={onCadastrado} porteInicial={porteInicial} />}
+      {modo === "cadastro" && <FormCadastro irPara={setModo} onCadastrado={onCadastrado} porteInicial={porteInicial} nivelInicial={nivelInicial} />}
       {modo === "recuperar" && <FormRecuperar irPara={setModo} />}
     </div>
   </div>
@@ -72,8 +72,8 @@ function FormEntrar({ irPara }: { irPara: Ir }) {
   </form>
 }
 
-function FormCadastro({ irPara, onCadastrado, porteInicial }: { irPara: Ir; onCadastrado: () => void; porteInicial?: string }) {
-  const [f, setF] = useState({ nome: "", email: "", senha: "", nomeEscritorio: "", telefone: "", oabNumero: "", oabUf: "ES", porte: ["pequeno", "medio", "grande"].includes(porteInicial ?? "") ? porteInicial! : "pequeno", site: "" })
+function FormCadastro({ irPara, onCadastrado, porteInicial, nivelInicial }: { irPara: Ir; onCadastrado: () => void; porteInicial?: string; nivelInicial?: string }) {
+  const [f, setF] = useState({ nome: "", email: "", senha: "", nomeEscritorio: "", telefone: "", oabNumero: "", oabUf: "ES", porte: ["pequeno", "medio", "grande"].includes(porteInicial ?? "") ? porteInicial! : "pequeno", nivel: ["start", "escritorio", "elite"].includes(nivelInicial ?? "") ? nivelInicial! : "escritorio", site: "" })
   const [aceite, setAceite] = useState(false)
   const [erro, setErro] = useState("")
   const [enviando, setEnviando] = useState(false)
@@ -85,7 +85,7 @@ function FormCadastro({ irPara, onCadastrado, porteInicial }: { irPara: Ir; onCa
     if (!aceite) return setErro("É preciso aceitar os termos de uso e a política de privacidade.")
     setEnviando(true)
     try {
-      await cadastrarTesteGratis({ ...f, porte: f.porte as "pequeno", aceitouPolitica: true })
+      await cadastrarTesteGratis({ ...f, porte: f.porte as "pequeno", nivel: f.nivel as "escritorio", aceitouPolitica: true })
       onCadastrado()
     } catch (err) {
       setErro((err as Error).message)
@@ -108,10 +108,14 @@ function FormCadastro({ irPara, onCadastrado, porteInicial }: { irPara: Ir; onCa
     </div>
     <div className="auth-duo">
       <Input label="WhatsApp" type="tel" autoComplete="tel" {...campo("telefone")} />
-      <Select label="Tamanho do escritório" value={f.porte} onChange={(v) => setF({ ...f, porte: v })}>
-        <option value="pequeno">Até 2 pessoas (Start)</option><option value="medio">3 a 10 pessoas (Escritório)</option><option value="grande">Mais de 10 (Elite)</option>
+      <Select label="Quantas pessoas vão usar" value={f.porte} onChange={(v) => setF({ ...f, porte: v })}>
+        <option value="pequeno">Até 3 pessoas</option><option value="medio">De 4 a 10 pessoas</option><option value="grande">De 11 a 30 pessoas</option>
       </Select>
     </div>
+    <Select label="Plano que pretende usar" value={f.nivel} onChange={(v) => setF({ ...f, nivel: v })}>
+      <option value="start">Start (recursos principais e IA)</option><option value="escritorio">Escritório (+ relatórios, sigilo, portal e WhatsApp)</option><option value="elite">Elite (todos os recursos)</option>
+    </Select>
+    <p className="auth-nota">Nos 7 dias de teste, todos os recursos ficam liberados. Você pode trocar de plano quando quiser.</p>
     <input className="auth-mel" tabIndex={-1} autoComplete="off" aria-hidden {...campo("site")} />
     <label className="check-label"><input type="checkbox" checked={aceite} onChange={(e) => setAceite(e.target.checked)} />Li e aceito os termos de uso e a política de privacidade</label>
     <Erro texto={erro} />

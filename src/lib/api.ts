@@ -11,6 +11,7 @@ export type DadosCadastro = {
   oabNumero?: string
   oabUf?: string
   porte?: "pequeno" | "medio" | "grande"
+  nivel?: "start" | "escritorio" | "elite"
   aceitouPolitica: boolean
 }
 

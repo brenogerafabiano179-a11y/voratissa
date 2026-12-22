@@ -15,11 +15,22 @@ export type Plano = {
   armazenamento_gb: number
   recursos: string[]
   ordem: number
+  nivel: "start" | "escritorio" | "elite"
+  faixa_usuarios: number
+  max_acoes_ia: number | null
+}
+
+export const NOMES_NIVEL: Record<string, string> = { start: "Start", escritorio: "Escritório", elite: "Elite" }
+/** "escritorio_10" → "Escritório · até 10 usuários" */
+export function nomePlano(id?: string | null) {
+  const [nivel, faixa] = (id ?? "").split("_")
+  return NOMES_NIVEL[nivel] ? `${NOMES_NIVEL[nivel]}${faixa ? ` · até ${faixa} usuários` : ""}` : ""
 }
 
 /** Nome de cada recurso que um plano pode liberar, como aparece para o cliente. */
 export const NOMES_RECURSO: Record<string, string> = {
-  ia: "IA Executora",
+  ia: "DireitoGest IA",
+  publicacoes: "Captura de publicações",
   whatsapp: "WhatsApp integrado",
   portal: "Portal do cliente",
   assinatura_eletronica: "Assinatura eletrônica",
@@ -42,15 +53,15 @@ function carregarPlanos() {
   return pedido
 }
 
-/** Plano do escritório. No teste grátis vale o Elite (tudo liberado), como no banco. */
+/** Plano do escritório. No teste grátis vale o Elite da mesma faixa de usuários, como no banco. */
 export function usePlano() {
   const { perfil } = useSessao()
   const [planos, setPlanos] = useState<Plano[]>(cache ?? [])
   useEffect(() => { carregarPlanos().then(setPlanos) }, [])
   const esc = perfil?.escritorio as (Linha & { plano?: string; status?: string; usuarios_extras?: number }) | null | undefined
-  const contratado = planos.find((p) => p.id === (esc?.plano ?? "start")) ?? null
+  const contratado = planos.find((p) => p.id === (esc?.plano ?? "start_3")) ?? null
   const emTeste = esc?.status === "trialing"
-  const efetivo = (emTeste ? planos.find((p) => p.id === "elite") : contratado) ?? null
+  const efetivo = (emTeste && contratado ? planos.find((p) => p.id === `elite_${contratado.faixa_usuarios}`) : contratado) ?? null
   const carregado = planos.length > 0
   return {
     carregado,
@@ -61,8 +72,11 @@ export function usePlano() {
     usuariosExtras: esc?.usuarios_extras ?? 0,
     /** Enquanto carrega, libera: o banco barra de qualquer jeito. */
     tem: (recurso: string) => !carregado || Boolean(efetivo?.recursos.includes(recurso)),
-    /** Primeiro plano que libera o recurso. */
-    planoQueLibera: (recurso: string) => planos.find((p) => p.recursos.includes(recurso)) ?? null,
+    /** Plano mais barato que libera o recurso, na mesma faixa de usuários do contratado. */
+    planoQueLibera: (recurso: string) => {
+      const com = planos.filter((p) => p.recursos.includes(recurso))
+      return com.find((p) => p.faixa_usuarios === contratado?.faixa_usuarios) ?? com[0] ?? null
+    },
   }
 }
 
@@ -80,7 +94,7 @@ export function Bloqueado({ recurso, navigate, compacto = false }: { recurso: st
   const corpo = <div style={{ display: "flex", gap: 14, alignItems: "center", flexWrap: "wrap" }}>
     <span className="kpi-icon warning" style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 40, height: 40, borderRadius: 10 }}><Lock size={18} /></span>
     <div style={{ flex: 1, minWidth: 220 }}>
-      <strong>{nome} faz parte do plano {alvo?.nome ?? "superior"}</strong>
+      <strong>{nome} faz parte do plano {alvo ? NOMES_NIVEL[alvo.nivel] : "superior"}</strong>
       <p className="x-muted" style={{ marginTop: 4 }}>Seu plano atual é o {p.contratado?.nome ?? "Start"}.{alvo ? ` O ${alvo.nome} custa R$ ${Number(alvo.preco_mensal).toLocaleString("pt-BR")}/mês.` : ""}</p>
     </div>
     {navigate && <Button variant="primary" onClick={() => navigate("plano")}>Ver planos</Button>}
