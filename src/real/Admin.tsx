@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import { Plug, ShieldCheck, UserPlus } from "lucide-react"
 import { Avatar, Badge, Button, Card, EmptyState, Input, PageTitle, SectionHeading, Select, Table, Tabs } from "../components/ui"
 import { convidarMembro } from "../lib/api"
@@ -258,7 +258,52 @@ export function PainelGrowthfy() {
           e.usuarios, e.processos, e.ultimo_acesso ? tempoRelativo(e.ultimo_acesso) : "—",
         ])} />}
     </Card>
+    <ErrosSistema />
   </div>
+}
+
+/** Erros registrados pelo monitor, agrupados pelo mesmo problema. */
+function ErrosSistema() {
+  const [verResolvidos, setVerResolvidos] = useState(false)
+  const [aberto, setAberto] = useState<string | null>(null)
+  const lista = useConsulta<Linha[]>(() => db.from("erros_sistema").select("*, escritorio:escritorios(nome), usuario:usuarios(nome)").gte("created_at", new Date(Date.now() - 30 * 864e5).toISOString()).order("created_at", { ascending: false }).limit(1000), [])
+  const grupos = useMemo(() => {
+    const m = new Map<string, { assinatura: string; ultimo: Linha; total: number; pessoas: Set<string>; escritorios: Set<string>; primeira: string; resolvido: boolean }>()
+    for (const e of lista.dados ?? []) {
+      const g = m.get(e.assinatura)
+      if (!g) m.set(e.assinatura, { assinatura: e.assinatura, ultimo: e, total: 1, pessoas: new Set(e.usuario_id ? [e.usuario_id] : []), escritorios: new Set(e.escritorio?.nome ? [e.escritorio.nome] : []), primeira: e.created_at, resolvido: Boolean(e.resolvido_em) })
+      else { g.total++; if (e.usuario_id) g.pessoas.add(e.usuario_id); if (e.escritorio?.nome) g.escritorios.add(e.escritorio.nome); g.primeira = e.created_at; if (!e.resolvido_em) g.resolvido = false }
+    }
+    return [...m.values()]
+  }, [lista.dados])
+  const visiveis = grupos.filter((g) => verResolvidos || !g.resolvido)
+  const resolver = async (assinatura: string) => {
+    const { error } = await db.from("erros_sistema").update({ resolvido_em: new Date().toISOString() }).eq("assinatura", assinatura).is("resolvido_em", null)
+    aviso(error ? mensagemErro(error) : "Erro marcado como resolvido")
+    await lista.recarregar()
+  }
+  const abertos = grupos.filter((g) => !g.resolvido).length
+  return <Card style={{ marginTop: 16 }}>
+    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+      <SectionHeading title={`Erros do sistema (${abertos} em aberto)`} />
+      <Button variant="ghost" onClick={() => setVerResolvidos(!verResolvidos)}>{verResolvidos ? "Esconder resolvidos" : "Ver resolvidos"}</Button>
+    </div>
+    <p className="x-muted" style={{ marginBottom: 12 }}>Erros que aconteceram no navegador dos usuários nos últimos 30 dias. Um erro novo também chega no sino de notificações.</p>
+    {lista.carregando ? <Carregando /> : visiveis.length === 0 ? <EmptyState title="Nenhum erro em aberto" text="Quando algo quebrar na tela de alguém, aparece aqui." />
+      : visiveis.map((g) => <div key={g.assinatura} style={{ borderTop: "1px solid var(--border)", padding: "12px 0" }}>
+        <div style={{ display: "flex", gap: 12, alignItems: "flex-start", justifyContent: "space-between", flexWrap: "wrap" }}>
+          <button onClick={() => setAberto(aberto === g.assinatura ? null : g.assinatura)} style={{ border: 0, background: "transparent", color: "inherit", textAlign: "left", cursor: "pointer", flex: 1, minWidth: 260, padding: 0 }}>
+            <strong style={{ display: "block", wordBreak: "break-word" }}>{g.ultimo.mensagem}</strong>
+            <small className="x-muted">{g.total} vez(es) · {g.pessoas.size} pessoa(s) · {g.escritorios.size ? [...g.escritorios].join(", ") : "sem login"} · última {tempoRelativo(g.ultimo.created_at)} · tela {g.ultimo.url ?? "—"}</small>
+          </button>
+          {g.resolvido ? <Badge tone="success">Resolvido</Badge> : <Button onClick={() => resolver(g.assinatura)}>Marcar como resolvido</Button>}
+        </div>
+        {aberto === g.assinatura && <div style={{ marginTop: 10, display: "grid", gap: 6 }}>
+          <small className="x-muted">Primeira vez: {tempoRelativo(g.primeira)} · versão {g.ultimo.versao ?? "—"} · {g.ultimo.navegador ?? ""}</small>
+          {g.ultimo.pilha && <pre style={{ margin: 0, padding: 12, borderRadius: 8, background: "var(--surface-2, rgba(127,127,127,.08))", fontSize: 12, overflowX: "auto", whiteSpace: "pre-wrap", wordBreak: "break-word" }}>{g.ultimo.pilha}</pre>}
+        </div>}
+      </div>)}
+  </Card>
 }
 
 /* ================================================================== */

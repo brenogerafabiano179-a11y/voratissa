@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from "react"
 import { AppShell } from "./components/AppShell"
+import { ErroTela } from "./components/ErroTela"
 import { AuthPage, OnboardingPage } from "./pages/AuthPages"
 import { CarregandoPage, DefinirSenhaPage, SemAcessoPage } from "./pages/AuthScreens"
 import { useSessao } from "./lib/sessao"
@@ -86,5 +87,5 @@ export default function App() {
       default: return <Inicio navigate={setRoute} />
     }
   })()
-  return <AppShell route={base === "processo" ? "processos" : base === "cliente" ? "clientes" : route} navigate={setRoute}>{content}</AppShell>
+  return <AppShell route={base === "processo" ? "processos" : base === "cliente" ? "clientes" : route} navigate={setRoute}><ErroTela chave={route}>{content}</ErroTela></AppShell>
 }
