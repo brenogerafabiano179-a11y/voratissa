@@ -115,7 +115,7 @@ function FormCadastro({ irPara, onCadastrado, porteInicial, nivelInicial }: { ir
     <Select label="Plano que pretende usar" value={f.nivel} onChange={(v) => setF({ ...f, nivel: v })}>
       <option value="start">Start (recursos principais e IA)</option><option value="escritorio">Escritório (+ relatórios, sigilo, portal e WhatsApp)</option><option value="elite">Elite (todos os recursos)</option>
     </Select>
-    <p className="auth-nota">Nos 7 dias de teste, todos os recursos ficam liberados. Você pode trocar de plano quando quiser.</p>
+    <p className="auth-nota">Nos 7 dias de teste, todos os recursos ficam liberados. O plano só vale quando você assinar.</p>
     <input className="auth-mel" tabIndex={-1} autoComplete="off" aria-hidden {...campo("site")} />
     <label className="check-label"><input type="checkbox" checked={aceite} onChange={(e) => setAceite(e.target.checked)} />Li e aceito os termos de uso e a política de privacidade</label>
     <Erro texto={erro} />
