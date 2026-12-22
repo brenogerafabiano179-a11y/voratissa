@@ -4,7 +4,7 @@
 // a única forma de criar um escritório é passando por esta validação e pelo limite de requisições.
 import { clienteServico, cors, dentroDoLimite, emailValido, ipDe, json, texto } from "../_shared/comum.ts";
 
-const POLITICA_VERSAO = "2026-12-09";
+const POLITICA_VERSAO = "2026-12-21"; // mesma data de VERSAO_DOCUMENTOS em src/legal/documentos.ts
 const UFS = new Set("AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" "));
 
 Deno.serve(async (req) => {

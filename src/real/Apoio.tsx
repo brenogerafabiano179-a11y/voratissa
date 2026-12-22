@@ -1,6 +1,9 @@
 import { useState } from "react"
+import { useSessao } from "../lib/sessao"
+import { supabase } from "../lib/supabase"
+import { VERSAO_DOCUMENTOS, VERSAO_LEGIVEL } from "../legal/documentos"
 import { BookOpen, ChevronRight, Mail } from "lucide-react"
-import { Card, PageTitle, SectionHeading } from "../components/ui"
+import { Button, Card, PageTitle, SectionHeading } from "../components/ui"
 
 export function AppearanceTab({ theme, setTheme }: { theme: string; setTheme: (t: string) => void }) {
   return <Card><SectionHeading title="Aparência" /><div className="x-themes">{[["claro", "Claro", "Fundo marfim e cartões brancos"], ["escuro", "Escuro", "Navy profundo, ideal à noite"], ["contraste", "Alto contraste", "Mais legibilidade e bordas fortes"]].map(([k, t, d]) => <button key={k} className={theme === k ? "active" : ""} onClick={() => setTheme(k)}><div className={`x-theme-preview ${k}`}><i /><i /><i /></div><strong>{t}</strong><span>{d}</span></button>)}</div><p className="x-muted x-mt">Atalho: pressione <kbd>T</kbd> em qualquer tela para alternar entre claro e escuro.</p></Card>
@@ -40,7 +43,30 @@ export function Ajuda() {
         {aberto === p && <p className="x-muted" style={{ marginTop: 8 }}>{r}</p>}
       </div>)}
     </Card>)}
+      <DocumentosLegais />
       <Card><SectionHeading title="Ainda precisa de ajuda?" /><p className="x-muted"><Mail size={15} style={{ verticalAlign: "middle" }} /> Fale com o suporte da Growthfy Tech pelo e-mail do seu cadastro.</p></Card>
     </div>
   </div>
+}
+
+function DocumentosLegais() {
+  const { perfil, recarregar } = useSessao()
+  const [salvando, setSalvando] = useState(false)
+  const [erro, setErro] = useState("")
+  const p = perfil as { id?: string; privacidade_versao?: string | null; privacidade_aceita_em?: string | null } | null
+  const atual = p?.privacidade_versao === VERSAO_DOCUMENTOS
+  const aceitar = async () => {
+    setSalvando(true); setErro("")
+    const { error } = await supabase.from("usuarios").update({ privacidade_versao: VERSAO_DOCUMENTOS, privacidade_aceita_em: new Date().toISOString() }).eq("id", p?.id ?? "")
+    setSalvando(false)
+    if (error) setErro("Não foi possível registrar o aceite agora. Tente de novo.")
+    else await recarregar()
+  }
+  const quando = p?.privacidade_aceita_em ? new Date(p.privacidade_aceita_em).toLocaleDateString("pt-BR") : null
+  return <Card><SectionHeading title="Termos de Uso e Política de Privacidade" />
+    <p className="x-muted">Leia os documentos que regulam o uso do DireitoGest: <a href="/termos" target="_blank" rel="noopener">Termos de Uso</a> e <a href="/privacidade" target="_blank" rel="noopener">Política de Privacidade</a>. Versão em vigor: {VERSAO_LEGIVEL}.</p>
+    <p style={{ marginTop: 10 }}>{atual ? `Você aceitou a versão em vigor${quando ? ` em ${quando}` : ""}.` : p?.privacidade_versao ? `Você aceitou uma versão anterior${quando ? ` em ${quando}` : ""}. Leia a versão nova e confirme.` : "Você ainda não registrou o aceite dos documentos."}</p>
+    {!atual && <div style={{ marginTop: 10 }}><Button variant="primary" disabled={salvando} onClick={aceitar}>{salvando ? "Registrando..." : "Li e aceito a versão em vigor"}</Button></div>}
+    {erro && <p style={{ color: "var(--danger, #b42318)", marginTop: 8 }}>{erro}</p>}
+  </Card>
 }

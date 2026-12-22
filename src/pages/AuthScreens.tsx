@@ -117,7 +117,7 @@ function FormCadastro({ irPara, onCadastrado, porteInicial, nivelInicial }: { ir
     </Select>
     <p className="auth-nota">Nos 7 dias de teste, todos os recursos ficam liberados. O plano só vale quando você assinar.</p>
     <input className="auth-mel" tabIndex={-1} autoComplete="off" aria-hidden {...campo("site")} />
-    <label className="check-label"><input type="checkbox" checked={aceite} onChange={(e) => setAceite(e.target.checked)} />Li e aceito os termos de uso e a política de privacidade</label>
+    <label className="check-label"><input type="checkbox" checked={aceite} onChange={(e) => setAceite(e.target.checked)} /><span>Li e aceito os <a href="/termos" target="_blank" rel="noopener">Termos de Uso</a> e a <a href="/privacidade" target="_blank" rel="noopener">Política de Privacidade</a></span></label>
     <Erro texto={erro} />
     <Button variant="primary" type="submit" disabled={enviando}>{enviando ? "Criando seu escritório..." : <>Começar teste grátis <ArrowRight size={18} /></>}</Button>
   </form>

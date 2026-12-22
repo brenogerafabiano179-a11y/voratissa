@@ -585,11 +585,11 @@ export function Rodape() {
           <p>Software de gestão jurídica para advogados e escritórios de advocacia. Tecnologia para a Justiça.</p>
         </div>
         <div><h2 className="lp-foot-h">Produto</h2><ul><li><a href="#recursos">Recursos</a></li><li><a href="#prazos">Prazos</a></li><li><a href="#financeiro">Financeiro</a></li><li><a href="#planos">Planos</a></li><li><a href="#faq">Dúvidas frequentes</a></li></ul></div>
-        <div><h2 className="lp-foot-h">Acesso</h2><ul><li><a href={LINKS.entrar}>Entrar</a></li><li><a href={LINKS.cadastro}>Criar conta grátis</a></li><li><a href="/recuperar-senha">Esqueci minha senha</a></li></ul></div>
+        <div><h2 className="lp-foot-h">Acesso</h2><ul><li><a href={LINKS.entrar}>Entrar</a></li><li><a href={LINKS.cadastro}>Criar conta grátis</a></li><li><a href="/recuperar-senha">Esqueci minha senha</a></li><li><a href="/termos">Termos de Uso</a></li><li><a href="/privacidade">Política de Privacidade</a></li></ul></div>
       </div>
       <div className="lp-foot-bot">
         <span>© {new Date().getFullYear()} DireitoGest · Growthfy Tech. Todos os direitos reservados.</span>
-        <span className="lp-soon-txt">Política de Privacidade e Termos de Uso em breve.</span>
+        <span><a href="/termos">Termos de Uso</a> · <a href="/privacidade">Política de Privacidade</a></span>
       </div>
     </div>
   </footer>
