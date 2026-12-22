@@ -308,4 +308,4 @@ kbd { font: 600 12px "Inter", sans-serif; background: var(--surface-2); border: 
 .ajuda-cats button.on { background: var(--gold, #C9A24A); border-color: var(--gold, #C9A24A); color: #0F1B33; font-weight: 600; }
 .ajuda-artigo { padding: 10px 0 4px 24px; display: grid; gap: 10px; justify-items: start; }
 .ajuda-artigo p { margin: 0; color: var(--muted, #667085); line-height: 1.6; }
-.ajuda-artigo ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; line-height: 1.55; }
+.ajuda-artigo ol { margin: 0; padding-left: 22px; list-style: decimal; display: grid; gap: 4px; line-height: 1.55; }
