@@ -21,7 +21,7 @@ const media = (ns: number[]) => (ns.length ? ns.reduce((a, b) => a + b, 0) / ns.
 
 type Grupo = { nome: string; total: number; decididos: number; ganho: number; parcial: number; acordo: number; perda: number; tempos: number[]; valor: number }
 
-function agrupar(processos: Linha[], chave: (p: Linha) => string): Grupo[] {
+export function agrupar(processos: Linha[], chave: (p: Linha) => string): Grupo[] {
   const m = new Map<string, Grupo>()
   for (const p of processos) {
     const k = chave(p) || "Não informado"
@@ -85,7 +85,7 @@ function JurimetriaLiberada() {
       <Card className="kpi-card"><span>Valor em discussão</span><strong>{moeda(emCausa)}</strong><small>soma do valor da causa de {ativos.length} ativo(s)</small></Card>
     </div>
 
-    {decididos.length === 0 && <Card><p className="x-muted">Ainda não há processos com resultado registrado. Quando houver decisão, abra o processo, clique em editar e escolha o resultado. Os gráficos e tabelas abaixo se preenchem sozinhos.</p></Card>}
+    {decididos.length === 0 && <Card><p className="x-muted">Ainda não há processos com resultado registrado. Quando houver decisão, abra o processo, clique em editar e escolha o resultado. As tabelas abaixo se preenchem sozinhas.</p></Card>}
 
     {!area && <Card><SectionHeading title="Por área do direito" /><TabelaGrupos rotulo="Área" grupos={agrupar(lista, (p) => nomeArea(p.area))} /></Card>}
     <Card><SectionHeading title="Por tipo de ação" /><TabelaGrupos rotulo="Classe / tipo" grupos={agrupar(lista, (p) => p.classe || p.titulo)} /></Card>
