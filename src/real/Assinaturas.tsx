@@ -149,12 +149,11 @@ export function ListaAssinaturas() {
     aviso(error ? mensagemErro(error) : "Link cancelado"); setRecarga((r) => r + 1)
   }
   return <>
-    <PaginaLista embutido titulo="Assinaturas" tabela="assinaturas_documento" nomeItem="assinatura" chaveRecarga={recarga}
+    <PaginaLista embutido titulo="Assinaturas" tabela="assinaturas_documento" nomeItem="envio para assinatura" chaveRecarga={recarga}
       select="*, documento:documentos(nome), escritorio:escritorios(nome)"
       aoNovo={() => setNovo(true)} aoAbrir={(l) => { if (l.status === "assinado") imprimirAssinado(l) }}
-      acoes={<Button variant="primary" icon={<FileSignature size={16} />} onClick={() => setNovo(true)}>Enviar para assinatura</Button>}
       vazio={{ titulo: "Nenhum documento enviado para assinatura", texto: "Gere uma procuração ou contrato e envie o link para o cliente assinar pelo celular, com nome e CPF." }}
-      filtrosRapidos={[{ rotulo: "Aguardando", teste: (l) => ["pendente", "visualizado"].includes(l.status) }, { rotulo: "Assinados", teste: (l) => l.status === "assinado" }]}
+      filtrosRapidos={[{ rotulo: "Todos", teste: () => true }, { rotulo: "Aguardando", teste: (l) => ["pendente", "visualizado"].includes(l.status) }, { rotulo: "Assinados", teste: (l) => l.status === "assinado" }]}
       colunas={[
         { rotulo: "Documento", render: (l) => <strong>{l.documento?.nome ?? "—"}</strong>, busca: (l) => `${l.documento?.nome} ${l.signatario_nome}` },
         { rotulo: "Quem assina", render: (l) => l.status === "assinado" ? <div>{l.nome_assinado}<br /><small className="x-muted">{mascaraDoc(l.cpf_assinado)}</small></div> : l.signatario_nome },
