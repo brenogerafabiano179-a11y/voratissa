@@ -437,70 +437,82 @@ type Faixa = 3 | 10 | 30
 const FAIXAS: Faixa[] = [3, 10, 30]
 const LIMITES: Record<Faixa, string> = { 3: "500 processos ativos · 3 OABs monitoradas · 20 GB · 300 ações de IA/mês", 10: "2.000 processos ativos · 10 OABs monitoradas · 100 GB · 1.000 ações de IA/mês", 30: "10.000 processos ativos · 30 OABs monitoradas · 500 GB · 3.000 ações de IA/mês" }
 const LIMITES_ELITE: Record<Faixa, string> = { 3: "Processos ilimitados · 3 OABs monitoradas · 50 GB · 600 ações de IA/mês", 10: "Processos ilimitados · 10 OABs monitoradas · 250 GB · 2.000 ações de IA/mês", 30: "Processos ilimitados · 30 OABs monitoradas · 1 TB · 6.000 ações de IA/mês" }
-const NIVEIS: { id: IdPlano; nome: string; desc: string; precos: Record<Faixa, number>; itens: [string, boolean?][] }[] = [
-  {
-    id: "start", nome: "Start", precos: { 3: 97, 10: 197, 30: 397 },
-    desc: "Tudo o que o escritório precisa para funcionar, já com as IAs do DireitoGest.",
-    itens: [["Processos, partes e andamentos"], ["Prazos em dias úteis e agenda"], ["Clientes e funil de atendimento"], ["Documentos e modelos com variáveis"], ["Financeiro e honorários"], ["Tarefas e registro de horas"], ["Importação por planilha"], ["DireitoGest IA (Executora e Suporte)", true], ["Captura de publicações pela OAB", true]],
-  },
-  {
-    id: "escritorio", nome: "Escritório", precos: { 3: 297, 10: 497, 30: 897 },
-    desc: "Tudo do Start, com relatórios, mais controle e atendimento ao cliente.",
-    itens: [["Tudo do Start"], ["Relatórios e indicadores"], ["Processos sigilosos"], ["Metas da equipe"], ["Campos personalizados"], ["Portal do cliente"], ["Assinatura eletrônica"], ["Integração com WhatsApp", true]],
-  },
-  {
-    id: "elite", nome: "Elite", precos: { 3: 597, 10: 997, 30: 1697 },
-    desc: "Todos os recursos da plataforma, para quem precisa de controle total.",
-    itens: [["Tudo do Escritório"], ["Processos ilimitados"], ["O dobro de armazenamento e de ações de IA"], ["Fluxos automáticos"], ["Jurimetria"], ["API para integrações", true], ["Marca própria", true], ["Controladoria jurídica", true]],
-  },
+type Rec = { t: string; breve?: boolean; nivel: 0 | 1 | 2 }
+const RECURSOS_PLANO: { grupo: string; itens: Rec[] }[] = [
+  { grupo: "Essencial", itens: [
+    { t: "Processos, partes e andamentos", nivel: 0 }, { t: "Prazos em dias úteis e agenda", nivel: 0 }, { t: "Clientes e funil de atendimento", nivel: 0 },
+    { t: "Documentos e modelos com variáveis", nivel: 0 }, { t: "Financeiro e honorários", nivel: 0 }, { t: "Tarefas e registro de horas", nivel: 0 },
+    { t: "Importação por planilha", nivel: 0 }, { t: "DireitoGest IA", breve: true, nivel: 0 }, { t: "Captura de publicações pela OAB", breve: true, nivel: 0 },
+  ] },
+  { grupo: "Gestão e cliente", itens: [
+    { t: "Relatórios e indicadores (BI)", nivel: 1 }, { t: "Portal do cliente", nivel: 1 }, { t: "Assinatura eletrônica", nivel: 1 }, { t: "Processos sigilosos", nivel: 1 },
+    { t: "Metas da equipe", nivel: 1 }, { t: "Campos personalizados", nivel: 1 }, { t: "Integração com WhatsApp", breve: true, nivel: 1 },
+  ] },
+  { grupo: "Controle total", itens: [
+    { t: "Processos ilimitados", nivel: 2 }, { t: "Fluxos automáticos", nivel: 2 }, { t: "Jurimetria", nivel: 2 },
+    { t: "API para integrações", breve: true, nivel: 2 }, { t: "Marca própria", breve: true, nivel: 2 }, { t: "Controladoria jurídica", breve: true, nivel: 2 },
+  ] },
+]
+const NIVEIS: { id: IdPlano; nome: string; desc: string; precos: Record<Faixa, number>; n: 0 | 1 | 2 }[] = [
+  { id: "start", n: 0, nome: "Start", precos: { 3: 97, 10: 197, 30: 397 }, desc: "Tudo o que o escritório precisa para funcionar no dia a dia." },
+  { id: "escritorio", n: 1, nome: "Escritório", precos: { 3: 297, 10: 497, 30: 897 }, desc: "Tudo do Start, mais relatórios, portal do cliente e assinatura eletrônica." },
+  { id: "elite", n: 2, nome: "Elite", precos: { 3: 597, 10: 997, 30: 1697 }, desc: "Todos os recursos, processos ilimitados, fluxos automáticos e jurimetria." },
 ]
 const real = (v: number) => v.toLocaleString("pt-BR", { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 })
+const precoExibido = (preco: number, anual: boolean) => (anual ? real(Math.round(((preco * 10) / 12) * 100) / 100) : real(preco))
 
-function LinhaPlanos({ n, anual, atraso = 0 }: { n: typeof NIVEIS[number]; anual: boolean; atraso?: number }) {
-  return <div className={`lp-nivel ${n.id}`}>
-    <Rv className="lp-nivel-head">
-      <div><h3>{n.nome}</h3><p>{n.desc}</p></div>
-      <ul>{n.itens.map(([t, breve]) => <li key={t}><Check size={15} /><span>{t}</span>{breve && <span className="s">EM BREVE</span>}</li>)}</ul>
-    </Rv>
-    <div className="lp-plans">
-      {FAIXAS.map((f, i) => {
-        const preco = n.precos[f]
-        const total = preco * 10
-        const pop = n.id === "escritorio" && f === 10
-        return <Rv key={f} d={atraso + i * 80} className={`lp-plan ${pop ? "pop" : ""} ${n.id === "elite" ? "elite" : ""}`}>
-          {pop && <span className="lp-pop">MAIS POPULAR</span>}
-          <span className="lp-plan-nome">{n.nome}</span>
-          <div className="lp-users"><Users size={16} />Até {f} usuários</div>
-          <div className="lp-price"><small>R$</small><strong>{anual ? real(Math.round((total / 12) * 100) / 100) : real(preco)}</strong><span>/mês</span></div>
-          <p className="lp-price-sub">{anual ? <>R$ {real(total)} por ano · <b>economia de R$ {real(preco * 2)}</b></> : "Cobrança mensal"}</p>
-          <p className="lp-limites">{(n.id === "elite" ? LIMITES_ELITE : LIMITES)[f]}</p>
-          <a className={`lp-btn ${pop || n.id === "elite" ? "lp-btn-gold" : "lp-btn-navy"}`} href={LINKS.plano(n.id, f)}>Começar teste grátis</a>
-        </Rv>
-      })}
+function CartaoNivel({ n, faixa, anual, d }: { n: typeof NIVEIS[number]; faixa: Faixa; anual: boolean; d: number }) {
+  const preco = n.precos[faixa]
+  const pop = n.id === "escritorio"
+  return <Rv d={d} className={`lp-plan ${pop ? "pop" : ""} ${n.id === "elite" ? "elite" : ""}`}>
+    {pop && <span className="lp-pop">MAIS POPULAR</span>}
+    <h3>{n.nome}</h3>
+    <p className="desc">{n.desc}</p>
+    <div className="lp-users"><Users size={16} />Até {faixa} usuários</div>
+    <div className="lp-price"><small>R$</small><strong key={`${faixa}-${anual}`} className="lp-price-n">{precoExibido(preco, anual)}</strong><span>/mês</span></div>
+    <p className="lp-price-sub">{anual ? <>R$ {real(preco * 10)} por ano · <b>economia de R$ {real(preco * 2)}</b></> : "Cobrança mensal"}</p>
+    <a className={`lp-btn ${pop || n.id === "elite" ? "lp-btn-gold" : "lp-btn-navy"}`} href={LINKS.plano(n.id, faixa)}>Começar teste grátis</a>
+    <p className="lp-limites">{(n.id === "elite" ? LIMITES_ELITE : LIMITES)[faixa]}</p>
+    <div className="lp-feat">
+      {RECURSOS_PLANO.map((g) => <div key={g.grupo}>
+        <span className="g">{g.grupo}</span>
+        <ul>{g.itens.map((r) => {
+          const tem = r.nivel <= n.n
+          return <li key={r.t} className={tem ? "" : "off"}>{tem ? <Check size={15} /> : <Minus size={15} />}<span>{r.t}</span>{r.breve && tem && <span className="s">EM BREVE</span>}</li>
+        })}</ul>
+      </div>)}
     </div>
-  </div>
+  </Rv>
 }
 
 export function Planos() {
   const [anual, setAnual] = useState(false)
-  const [todos, setTodos] = useState(false)
+  const [faixa, setFaixa] = useState<Faixa>(3)
+  const [tabela, setTabela] = useState(false)
   return <section className="lp-sec" id="planos" aria-labelledby="lp-pl" style={{ background: "#F3F0E8" }}>
     <div className="lp-wrap" style={{ textAlign: "center" }}>
-      <Cabeca centro olho="Planos" titulo={<span id="lp-pl">Pague pelo que o seu escritório usa.</span>} texto="Escolha os recursos de que precisa e quantas pessoas vão usar. Um escritório pequeno pode ter todos os recursos sem pagar o preço de um grande. Teste grátis por 7 dias, sem cartão de crédito." />
-      <div className="lp-toggle" role="group" aria-label="Forma de pagamento">
-        <button className={!anual ? "on" : ""} aria-pressed={!anual} onClick={() => setAnual(false)}>Mensal</button>
-        <button className={anual ? "on" : ""} aria-pressed={anual} onClick={() => setAnual(true)}>Anual <em>2 meses grátis</em></button>
-      </div>
-      <div style={{ textAlign: "left" }}>
-        <LinhaPlanos n={NIVEIS[0]} anual={anual} />
-        <div id="lp-mais-planos" hidden={!todos}>
-          {todos && NIVEIS.slice(1).map((n) => <LinhaPlanos key={n.id} n={n} anual={anual} />)}
+      <Cabeca centro olho="Planos" titulo={<span id="lp-pl">Escolha os recursos. Depois, o tamanho da equipe.</span>} texto="Cada plano libera um conjunto de recursos, e o preço acompanha quantas pessoas vão usar. Um escritório pequeno pode ter tudo sem pagar o preço de um grande. Teste grátis por 7 dias, sem cartão de crédito." />
+      <div className="lp-plan-ctrl">
+        <div className="lp-toggle" role="group" aria-label="Quantas pessoas vão usar">
+          {FAIXAS.map((f) => <button key={f} className={faixa === f ? "on" : ""} aria-pressed={faixa === f} onClick={() => setFaixa(f)}>Até {f} pessoas</button>)}
+        </div>
+        <div className="lp-toggle" role="group" aria-label="Forma de pagamento">
+          <button className={!anual ? "on" : ""} aria-pressed={!anual} onClick={() => setAnual(false)}>Mensal</button>
+          <button className={anual ? "on" : ""} aria-pressed={anual} onClick={() => setAnual(true)}>Anual <em>2 meses grátis</em></button>
         </div>
       </div>
-      <button className="lp-btn lp-btn-ghost lp-ver-mais" aria-expanded={todos} aria-controls="lp-mais-planos" onClick={() => {
-        setTodos(!todos)
-        if (todos) document.getElementById("planos")?.scrollIntoView()
-      }}>{todos ? <>Ver menos planos <Minus size={17} /></> : <>Ver mais planos <Plus size={17} /></>}</button>
+      <div className="lp-plans lp-plans-niveis" style={{ textAlign: "left" }}>
+        {NIVEIS.map((n, i) => <CartaoNivel key={n.id} n={n} faixa={faixa} anual={anual} d={i * 90} />)}
+      </div>
+      <button className="lp-btn lp-btn-ghost lp-ver-mais" aria-expanded={tabela} aria-controls="lp-tabela-planos" onClick={() => setTabela(!tabela)}>
+        {tabela ? <>Esconder tabela de preços <Minus size={17} /></> : <>Ver os 9 planos lado a lado <Plus size={17} /></>}
+      </button>
+      {tabela && <div id="lp-tabela-planos" className="lp-tab-planos">
+        <table>
+          <thead><tr><th>Plano</th>{FAIXAS.map((f) => <th key={f}>Até {f} usuários</th>)}</tr></thead>
+          <tbody>{NIVEIS.map((n) => <tr key={n.id}><th>{n.nome}</th>{FAIXAS.map((f) => <td key={f}><a href={LINKS.plano(n.id, f)}>R$ {precoExibido(n.precos[f], anual)}<small>/mês</small></a></td>)}</tr>)}</tbody>
+        </table>
+      </div>}
       <div className="lp-terms">
         <span><BadgeCheck size={16} />7 dias grátis</span><span><BadgeCheck size={16} />Sem taxa de ativação</span><span><BadgeCheck size={16} />Sem fidelidade</span><span><BadgeCheck size={16} />Usuário adicional por R$ 29/mês</span>
       </div>
