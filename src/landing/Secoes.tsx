@@ -7,6 +7,7 @@ import {
 import { MarcaLogo } from "../components/Logo"
 import { CalendarioMock, DocumentoMock, FinanceiroMock, FunilMock, Janela, MiniTela, PainelMock, ProcessoMock, RelatoriosMock, TarefasMock } from "./Mockups"
 import { fmt, fmtSemana, simularPrazo } from "./prazo"
+import { PalavraGiratoria } from "./Venda"
 
 export const LINKS = {
   entrar: "/entrar",
@@ -39,7 +40,7 @@ function Cabeca({ olho, titulo, texto, centro = false }: { olho: string; titulo:
 
 /* ------------------------------------------------------------------ */
 
-const NAV = [["Recursos", "#recursos"], ["Prazos", "#prazos"], ["Financeiro", "#financeiro"], ["Planos", "#planos"], ["Dúvidas", "#faq"]]
+const NAV = [["Por que", "#por-que"], ["Recursos", "#recursos"], ["Prazos", "#prazos"], ["Calculadora", "#calculadora"], ["Planos", "#planos"], ["Dúvidas", "#faq"]]
 
 export function Header({ logado }: { logado: boolean }) {
   const [solido, setSolido] = useState(false)
@@ -84,9 +85,9 @@ export function Hero({ logado }: { logado: boolean }) {
     <div className="lp-wrap lp-hero-grid">
       <div className="lp-stagger">
         <span className="lp-eyebrow">Software de gestão jurídica</span>
-        <h1 id="lp-hero-t">Seu escritório de advocacia merece uma gestão <em>à altura.</em></h1>
-        <p className="lp-hero-sub">Processos, prazos, clientes, documentos, agenda, tarefas e financeiro em uma única plataforma, feita para a rotina de advogados e escritórios.</p>
-        <p className="lp-hero-sub2">Uma das plataformas de gestão jurídica mais completas do Brasil, pensada para quem quer menos planilha e mais controle.</p>
+        <h1 id="lp-hero-t">Nunca mais perca um <PalavraGiratoria palavras={["prazo", "honorário", "documento", "cliente"]} /></h1>
+        <p className="lp-hero-sub">Processos, prazos em dias úteis, documentos prontos em segundos, assinatura eletrônica, portal do cliente e financeiro em uma única plataforma, feita para advogados e escritórios.</p>
+        <p className="lp-hero-sub2">Menos planilha, menos susto, mais tempo para advogar. A partir de R$ 97 por mês para até 3 pessoas.</p>
         <div className="lp-hero-ctas">
           {logado
             ? <a className="lp-btn lp-btn-gold" href="/app">Ir para o sistema <ArrowRight size={18} /></a>
@@ -535,6 +536,8 @@ export function Fundadores() {
 
 const FAQ: [string, string][] = [
   ["O que é o DireitoGest?", "É um software de gestão jurídica para advogados e escritórios de advocacia. Ele reúne processos, prazos, clientes, documentos, agenda, tarefas e financeiro em uma única plataforma online."],
+  ["Vale a pena se eu advogo sozinho?", "Vale ainda mais. Quem trabalha sozinho não tem colega para lembrar do prazo nem para montar a procuração. O plano Start para até 3 pessoas custa R$ 97 por mês, e um único prazo protegido ou honorário cobrado em dia já paga muitos meses de assinatura."],
+  ["Meu escritório é pequeno e funciona com planilha. Por que mudar?", "Planilha não avisa prazo, não conta dias úteis, não gera documento e não mostra quem está atrasado no pagamento. Ela funciona até o dia em que alguém esquece de atualizar. O DireitoGest importa a sua planilha atual, então você não perde o que já organizou."],
   ["Preciso instalar alguma coisa?", "Não. O DireitoGest funciona direto no navegador, no computador, no tablet ou no celular. Basta criar a conta e começar a usar."],
   ["Como funciona o teste grátis?", "Você cria a conta com e-mail e senha e usa a plataforma por 7 dias, sem informar cartão de crédito. Ao final, escolhe o plano que faz sentido para o seu escritório."],
   ["O sistema calcula prazos automaticamente?", "Sim. Ao informar a data e a quantidade de dias, o DireitoGest conta em dias úteis, desconsiderando fins de semana, feriados e o recesso forense, e sugere um prazo interno. A conferência final do prazo continua sendo do advogado responsável."],
@@ -563,8 +566,8 @@ export function CtaFinal({ logado }: { logado: boolean }) {
   return <section className="lp-final" aria-labelledby="lp-cta">
     <div className="lp-wrap">
       <Rv><div className="lp-final-mark"><MarcaLogo size={40} /></div></Rv>
-      <Rv d={80}><h2 id="lp-cta">Organize hoje o escritório que você quer <em>ter amanhã.</em></h2></Rv>
-      <Rv d={160}><p>Teste o DireitoGest por 7 dias e veja, na prática, como fica a rotina com tudo em um só lugar.</p></Rv>
+      <Rv d={80}><h2 id="lp-cta">O próximo prazo já está correndo. <em>Ele está seguro?</em></h2></Rv>
+      <Rv d={160}><p>Crie a conta em 1 minuto, importe seus clientes e veja, em 7 dias, o escritório inteiro em um só lugar. Se não fizer diferença, você não paga nada.</p></Rv>
       <Rv d={240}>
         <a className="lp-btn lp-btn-gold" href={logado ? "/app" : LINKS.cadastro}>{logado ? "Ir para o sistema" : "Começar teste grátis"} <ArrowRight size={18} /></a>
         <small>Sem cartão de crédito · Sem taxa de ativação · Sem fidelidade</small>
