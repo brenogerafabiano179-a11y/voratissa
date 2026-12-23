@@ -191,7 +191,7 @@ const AREAS = [
   {
     tag: "Agenda e produtividade", titulo: "A equipe sabe o que fazer hoje.",
     texto: "Tarefas com responsável, prioridade e prazo em um quadro visual. Registro de horas por processo para saber quanto tempo cada caso realmente consome.",
-    itens: ["Quadro de tarefas", "Prioridades e responsáveis", "Registro de horas (timesheet)", "Audiências e compromissos", "Metas da equipe", "Visão do dia no painel inicial"],
+    itens: ["Quadro de tarefas", "Prioridades e responsáveis", "Registro de horas (timesheet)", "Audiências e compromissos", "Lembretes de prazo e tarefa", "Visão do dia no painel inicial"],
     tela: <TarefasMock />,
   },
   {
@@ -446,10 +446,10 @@ const RECURSOS_PLANO: { grupo: string; itens: Rec[] }[] = [
   ] },
   { grupo: "Gestão e cliente", itens: [
     { t: "Relatórios e indicadores (BI)", nivel: 1 }, { t: "Portal do cliente", nivel: 1 }, { t: "Assinatura eletrônica", nivel: 1 }, { t: "Processos sigilosos", nivel: 1 },
-    { t: "Metas da equipe", nivel: 1 }, { t: "Campos personalizados", nivel: 1 }, { t: "Integração com WhatsApp", breve: true, nivel: 1 },
+    { t: "Metas da equipe", breve: true, nivel: 1 }, { t: "Campos personalizados", breve: true, nivel: 1 }, { t: "Integração com WhatsApp", breve: true, nivel: 1 },
   ] },
   { grupo: "Controle total", itens: [
-    { t: "Processos ilimitados", nivel: 2 }, { t: "Fluxos automáticos", nivel: 2 }, { t: "Jurimetria", nivel: 2 },
+    { t: "Processos ilimitados", nivel: 2 }, { t: "Fluxos automáticos", breve: true, nivel: 2 }, { t: "Jurimetria", nivel: 2 },
     { t: "API para integrações", breve: true, nivel: 2 }, { t: "Marca própria", breve: true, nivel: 2 }, { t: "Controladoria jurídica", breve: true, nivel: 2 },
   ] },
 ]
