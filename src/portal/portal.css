@@ -32,3 +32,4 @@
 .pt-contato a { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
 .pt-contato .as-link { text-decoration: underline; }
 @media (max-width: 640px) { .pt-card { padding: 18px; } .pt-processo-topo { flex-direction: column; } }
+.pt-contato a.as-btn { color: #fff !important; }
