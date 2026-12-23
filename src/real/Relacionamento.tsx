@@ -174,12 +174,13 @@ function PortalLiberado() {
   const comLink = (clientes.dados ?? []).filter((c) => c.portal_ativo && c.portal_token)
   const acessos7 = comLink.filter((c) => c.portal_ultimo_acesso && Date.now() - new Date(c.portal_ultimo_acesso).getTime() < 7 * 864e5).length
   const link = (t: string) => `${location.origin}/portal/${t}`
+  // Copiar nunca pode travar a tela: se o navegador não deixar, o link continua visível para copiar à mão.
+  const copiar = (texto: string, msg: string) => { navigator.clipboard?.writeText(texto).then(() => aviso(msg), () => aviso("Link pronto. Use Copiar link ou Enviar pelo WhatsApp.")) }
   const gerar = async (c: Linha) => {
     const { data, error } = await (db as any).rpc("gerar_link_portal", { p_cliente_id: c.id }) // eslint-disable-line @typescript-eslint/no-explicit-any
     if (error) { aviso(mensagemErro(error)); return }
-    await navigator.clipboard.writeText(link(data as string)).catch(() => {})
-    aviso(c.portal_token ? "Novo link criado e copiado. O link anterior parou de funcionar." : "Link criado e copiado")
     await clientes.recarregar()
+    copiar(link(data as string), c.portal_token ? "Novo link criado e copiado. O link anterior parou de funcionar." : "Link criado e copiado")
   }
   const revogar = async (c: Linha) => {
     const { error } = await (db as any).rpc("revogar_link_portal", { p_cliente_id: c.id }) // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -206,7 +207,7 @@ function PortalLiberado() {
           <span style={{ flex: 1, minWidth: 200 }}><strong>{c.nome}</strong><br /><small className="x-muted">{ativo ? (c.portal_ultimo_acesso ? `Último acesso ${tempoRelativo(c.portal_ultimo_acesso)}` : "Link criado, ainda não acessou") : "Sem acesso ao portal"}</small></span>
           {ativo ? <>
             <Button variant="primary" onClick={() => whats(c)}>Enviar pelo WhatsApp</Button>
-            <Button onClick={async () => { await navigator.clipboard.writeText(link(c.portal_token)); aviso("Link copiado") }}>Copiar link</Button>
+            <Button onClick={() => copiar(link(c.portal_token), "Link copiado")}>Copiar link</Button>
             <Button variant="ghost" onClick={() => gerar(c)}>Trocar link</Button>
             <Button variant="ghost" onClick={() => revogar(c)}>Desativar</Button>
           </> : <Button onClick={() => gerar(c)}>Criar link do portal</Button>}

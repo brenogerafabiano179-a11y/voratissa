@@ -113,7 +113,7 @@ export function EnviarAssinatura({ documento, onFechar }: { documento?: Linha; o
       <div style={{ padding: 12, borderRadius: 8, background: "var(--surface-2, rgba(127,127,127,.08))", wordBreak: "break-all", fontSize: 13 }}>{link}</div>
       <div style={{ display: "flex", gap: 10, marginTop: 14, flexWrap: "wrap" }}>
         <Button variant="primary" icon={<MessageCircle size={16} />} onClick={() => window.open(whats, "_blank", "noopener")}>Enviar pelo WhatsApp</Button>
-        <Button icon={<Copy size={16} />} onClick={async () => { await navigator.clipboard.writeText(link); aviso("Link copiado") }}>Copiar link</Button>
+        <Button icon={<Copy size={16} />} onClick={() => { navigator.clipboard?.writeText(link).then(() => aviso("Link copiado"), () => aviso("Selecione o link acima e copie")) }}>Copiar link</Button>
       </div>
     </Modal>
   }
@@ -163,7 +163,7 @@ export function ListaAssinaturas() {
         { rotulo: "", render: (l) => <div style={{ display: "flex", gap: 6, justifyContent: "flex-end" }} onClick={(e) => e.stopPropagation()}>
           {l.status === "assinado" && <Button variant="ghost" icon={<Printer size={15} />} onClick={() => imprimirAssinado(l)}>Documento assinado</Button>}
           {["pendente", "visualizado"].includes(l.status) && <>
-            <Button variant="ghost" icon={<Copy size={15} />} onClick={async () => { await navigator.clipboard.writeText(linkAssinatura(l.token)); aviso("Link copiado") }}>Copiar link</Button>
+            <Button variant="ghost" icon={<Copy size={15} />} onClick={() => { navigator.clipboard?.writeText(linkAssinatura(l.token)).then(() => aviso("Link copiado"), () => aviso("Não foi possível copiar. Abra o envio para ver o link.")) }}>Copiar link</Button>
             <Button variant="ghost" onClick={() => cancelar(l)}>Cancelar</Button>
           </>}
         </div> },
