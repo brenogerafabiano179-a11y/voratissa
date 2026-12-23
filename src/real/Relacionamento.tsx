@@ -1,7 +1,7 @@
 import { useState } from "react"
 import { ArrowLeft, Mail, MessageCircle, Pencil, Phone, Plus, ShieldCheck } from "lucide-react"
-import { Avatar, Badge, Button, Card, EmptyState, PageTitle, Tabs } from "../components/ui"
-import { data, dataHora, db, iniciais, mensagemErro, moeda, somenteDigitos, useConsulta, type Linha } from "../lib/dados"
+import { Avatar, Badge, Button, Card, EmptyState, Input, PageTitle, Tabs } from "../components/ui"
+import { data, dataHora, db, iniciais, mensagemErro, moeda, somenteDigitos, tempoRelativo, useConsulta, type Linha } from "../lib/dados"
 import { aviso, Carregando, EmAtivacao, Formulario, PaginaLista, rotulos, useEscritorio, useGravar, type Campo } from "./Base"
 import { camposLancamento, colunasLancamento, ListaDocumentos } from "./Trabalho"
 import { Bloqueado, ComRecurso, usePlano } from "../lib/plano"
@@ -166,23 +166,51 @@ export function Portal({ navigate }: { navigate: (r: string) => void }) {
   return <div className="page"><PageTitle title="Portal do Cliente" subtitle="Acompanhamento online do caso pelo cliente" /><ComRecurso recurso="portal" navigate={navigate}><PortalLiberado /></ComRecurso></div>
 }
 function PortalLiberado() {
-  const clientes = useConsulta<Linha[]>(() => db.from("clientes").select("id, nome, portal_ativo").order("nome"), [])
+  const { escritorio } = useEscritorio()
+  const clientes = useConsulta<Linha[]>(() => db.from("clientes").select("id, nome, portal_ativo, portal_token, portal_link_em, portal_ultimo_acesso, whatsapp, telefone").order("nome"), [])
   const docs = useConsulta<number>(async () => { const r = await db.from("documentos").select("id", { count: "exact", head: true }).eq("visivel_cliente", true); return { data: r.count ?? 0, error: r.error } }, [])
-  const ativos = (clientes.dados ?? []).filter((c) => c.portal_ativo).length
-  const alternar = async (c: Linha) => {
-    const { error } = await db.from("clientes").update({ portal_ativo: !c.portal_ativo }).eq("id", c.id)
-    if (error) aviso(mensagemErro(error)); else { aviso(c.portal_ativo ? "Acesso ao portal desativado" : "Acesso ao portal liberado"); await clientes.recarregar() }
+  const [busca, setBusca] = useState("")
+  const lista = (clientes.dados ?? []).filter((c) => !busca.trim() || String(c.nome).toLowerCase().includes(busca.trim().toLowerCase()))
+  const comLink = (clientes.dados ?? []).filter((c) => c.portal_ativo && c.portal_token)
+  const acessos7 = comLink.filter((c) => c.portal_ultimo_acesso && Date.now() - new Date(c.portal_ultimo_acesso).getTime() < 7 * 864e5).length
+  const link = (t: string) => `${location.origin}/portal/${t}`
+  const gerar = async (c: Linha) => {
+    const { data, error } = await (db as any).rpc("gerar_link_portal", { p_cliente_id: c.id }) // eslint-disable-line @typescript-eslint/no-explicit-any
+    if (error) { aviso(mensagemErro(error)); return }
+    await navigator.clipboard.writeText(link(data as string)).catch(() => {})
+    aviso(c.portal_token ? "Novo link criado e copiado. O link anterior parou de funcionar." : "Link criado e copiado")
+    await clientes.recarregar()
+  }
+  const revogar = async (c: Linha) => {
+    const { error } = await (db as any).rpc("revogar_link_portal", { p_cliente_id: c.id }) // eslint-disable-line @typescript-eslint/no-explicit-any
+    aviso(error ? mensagemErro(error) : "Acesso ao portal desativado"); await clientes.recarregar()
+  }
+  const whats = (c: Linha) => {
+    const fone = String(c.whatsapp ?? c.telefone ?? "").replace(/\D/g, "")
+    const texto = `Olá, ${String(c.nome).split(" ")[0]}! Agora você pode acompanhar seu processo com o escritório ${escritorio?.nome ?? ""} pelo celular: andamentos, audiências e documentos. É só abrir este link (ele é pessoal, não compartilhe): ${link(c.portal_token)}`
+    window.open(`https://wa.me/${fone ? (fone.length <= 11 ? "55" + fone : fone) : ""}?text=${encodeURIComponent(texto)}`, "_blank", "noopener")
   }
   return <div>
-    <p className="x-muted" style={{ marginBottom: 14 }}>Escolha quais clientes terão acesso ao acompanhamento online do caso.</p>
+    <p className="x-muted" style={{ marginBottom: 14 }}>Crie um link pessoal para cada cliente acompanhar o caso pelo celular, sem precisar de senha: processos, andamentos, próximas audiências, documentos marcados como visíveis ao cliente e pagamentos em aberto. Processos sigilosos não aparecem.</p>
     <div className="kpi-grid" style={{ gridTemplateColumns: "repeat(3,1fr)" }}>
-      <Card className="kpi-card"><span>Clientes com acesso</span><strong>{ativos}</strong><small>de {(clientes.dados ?? []).length} cadastrados</small></Card>
-      <Card className="kpi-card"><span>Documentos visíveis</span><strong>{docs.dados ?? 0}</strong><small>Marcados como visíveis ao cliente</small></Card>
-      <Card className="kpi-card"><span>Aplicativo do cliente</span><strong style={{ fontSize: 18 }}>Em ativação</strong><small>O acesso do cliente será liberado em breve</small></Card>
+      <Card className="kpi-card"><span>Clientes com link</span><strong>{comLink.length}</strong><small>de {(clientes.dados ?? []).length} cadastrados</small></Card>
+      <Card className="kpi-card"><span>Acessaram nos últimos 7 dias</span><strong>{acessos7}</strong><small>clientes que abriram o portal</small></Card>
+      <Card className="kpi-card"><span>Documentos visíveis</span><strong>{docs.dados ?? 0}</strong><small>Marque "Visível no portal" no documento</small></Card>
     </div>
-    <Card>{clientes.carregando ? <Carregando /> : (clientes.dados ?? []).length === 0
-      ? <EmptyState title="Nenhum cliente cadastrado" text="Cadastre clientes para escolher quem terá acesso ao portal." />
-      : <div className="notification-list">{clientes.dados!.map((c) => <button key={c.id} onClick={() => alternar(c)}><Avatar initials={iniciais(c.nome)} small /><span><strong>{c.nome}</strong><small>{c.portal_ativo ? "Tem acesso ao portal" : "Sem acesso"}</small></span><Badge tone={c.portal_ativo ? "success" : "neutral"}>{c.portal_ativo ? "Ativo" : "Liberar"}</Badge></button>)}</div>}
+    <Card>
+      <div style={{ marginBottom: 12 }}><Input placeholder="Buscar cliente..." value={busca} onChange={(e) => setBusca(e.target.value)} aria-label="Buscar cliente" /></div>
+      {clientes.carregando ? <Carregando /> : lista.length === 0
+        ? <EmptyState title="Nenhum cliente encontrado" text="Cadastre clientes para criar o link do portal." />
+        : lista.map((c) => { const ativo = c.portal_ativo && c.portal_token; return <div key={c.id} style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 0", borderTop: "1px solid var(--border)", flexWrap: "wrap" }}>
+          <Avatar initials={iniciais(c.nome)} small />
+          <span style={{ flex: 1, minWidth: 200 }}><strong>{c.nome}</strong><br /><small className="x-muted">{ativo ? (c.portal_ultimo_acesso ? `Último acesso ${tempoRelativo(c.portal_ultimo_acesso)}` : "Link criado, ainda não acessou") : "Sem acesso ao portal"}</small></span>
+          {ativo ? <>
+            <Button variant="primary" onClick={() => whats(c)}>Enviar pelo WhatsApp</Button>
+            <Button onClick={async () => { await navigator.clipboard.writeText(link(c.portal_token)); aviso("Link copiado") }}>Copiar link</Button>
+            <Button variant="ghost" onClick={() => gerar(c)}>Trocar link</Button>
+            <Button variant="ghost" onClick={() => revogar(c)}>Desativar</Button>
+          </> : <Button onClick={() => gerar(c)}>Criar link do portal</Button>}
+        </div> })}
     </Card>
   </div>
 }

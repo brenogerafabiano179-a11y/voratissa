@@ -116,9 +116,11 @@ export const ARTIGOS: Artigo[] = [
   },
   {
     id: "portal", categoria: "clientes", titulo: "Portal do cliente",
-    texto: ["No Portal do Cliente você escolhe quais clientes terão acesso ao acompanhamento online do caso, e em cada documento marca se ele fica visível no portal. O acesso do cliente está em ativação.", "Disponível nos planos Escritório e Elite."],
+    texto: ["Cada cliente pode ganhar um link pessoal para acompanhar o caso pelo celular, sem senha: processos, andamentos, próximas audiências, documentos marcados como \"Visível no portal do cliente\" e pagamentos em aberto. Processos sigilosos não aparecem.", "Trocar o link faz o anterior parar de funcionar; desativar tira o acesso. Disponível nos planos Escritório e Elite."],
+    passos: ["Abra Portal do Cliente.", "Ache o cliente e clique em Criar link do portal.", "Envie pelo WhatsApp ou copie o link.", "Nos documentos que o cliente pode ver, marque \"Visível no portal do cliente\"."],
     rota: "portal", rotuloRota: "Abrir Portal do Cliente",
   },
+
   {
     id: "atendimento", categoria: "clientes", titulo: "Atendimento por WhatsApp e e-mail",
     texto: ["A central de conversas reúne WhatsApp e e-mail do escritório. A conexão desses canais está em ativação; quando estiver pronta, as conversas passam a chegar no Atendimento.", "Disponível nos planos Escritório e Elite."],
@@ -135,6 +137,12 @@ export const ARTIGOS: Artigo[] = [
     id: "gerar", categoria: "documentos", titulo: "Gerar procuração, contrato e outras peças",
     texto: ["O sistema já vem com modelos de procuração ad judicia et extra, declaração de hipossuficiência e contrato de prestação de serviços advocatícios. Ao gerar, os dados do cliente, do processo, do advogado e do escritório entram sozinhos."],
     passos: ["Abra Documentos → Modelos e clique em Gerar documento (ou use o botão na ficha do cliente ou do processo).", "Escolha o modelo, o cliente e, se houver, o processo.", "Revise e ajuste o texto.", "Salve em Documentos, imprima ou salve em PDF, ou baixe em Word."],
+    rota: "documentos", rotuloRota: "Abrir Documentos",
+  },
+  {
+    id: "assinatura", categoria: "documentos", titulo: "Enviar documento para assinatura eletrônica",
+    texto: ["Documentos gerados no sistema (procuração, contrato, declaração) podem ser assinados pelo cliente no celular, com nome e CPF. Ficam registrados data, hora, IP e um código (hash) que prova que o texto não mudou. É assinatura eletrônica simples, nos termos da Lei 14.063/2020.", "Se você informar o CPF ao enviar, só quem digitar o mesmo CPF consegue assinar. Disponível nos planos Escritório e Elite."],
+    passos: ["Em Documentos → Arquivos, clique em Enviar para assinatura no documento.", "Confira o nome e o CPF de quem vai assinar e o prazo do link.", "Envie o link pelo WhatsApp ou copie.", "Acompanhe em Documentos → Assinaturas. Quando assinar, você recebe um aviso no sino e pode abrir o documento assinado com o registro."],
     rota: "documentos", rotuloRota: "Abrir Documentos",
   },
   {

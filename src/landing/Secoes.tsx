@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import {
   AlarmClock, ArrowRight, BadgeCheck, BarChart3, Bot, Briefcase, CalendarCheck, CalendarDays, Check, CircleDollarSign, Clock3, Cloud,
-  Database, FileSignature, FileSpreadsheet, FileText, FolderKanban, Globe, KeyRound, LayoutDashboard, Lock, MessageCircle, Minus, Newspaper,
+  Database, FileSignature, FileSpreadsheet, FileText, FolderKanban, KeyRound, LayoutDashboard, Lock, MessageCircle, Minus, Newspaper,
   Plus, Puzzle, Scale, ShieldCheck, Sparkles, Upload, UserCog, Users, Wallet, X,
 } from "lucide-react"
 import { MarcaLogo } from "../components/Logo"
@@ -172,13 +172,13 @@ const AREAS = [
   {
     tag: "Clientes e funil", titulo: "Do primeiro contato ao contrato assinado.",
     texto: "Organize quem chegou, quem está em atendimento e quem virou cliente. Na ficha do cliente ficam os processos, documentos, cobranças e o histórico de conversas.",
-    itens: ["Funil de novos clientes", "Pessoa física e jurídica", "Histórico de atendimento", "Origem do contato", "Ficha com processos e cobranças", "Importação da sua base atual"],
+    itens: ["Funil de novos clientes", "Pessoa física e jurídica", "Portal para o cliente acompanhar o caso", "Origem do contato", "Ficha com processos e cobranças", "Importação da sua base atual"],
     tela: <FunilMock />,
   },
   {
     tag: "Documentos", titulo: "A procuração pronta em segundos, não em minutos.",
     texto: "Crie modelos com variáveis como {{cliente.nome}} e {{processo.numero}}. Escolha o cliente e o processo, e o documento sai preenchido, pronto para revisar, imprimir ou baixar em Word.",
-    itens: ["Modelos com variáveis", "Procuração, contrato e declaração prontos", "Edição antes de salvar", "Impressão e PDF", "Download em Word", "Arquivo do escritório organizado por caso"],
+    itens: ["Modelos com variáveis", "Procuração, contrato e declaração prontos", "Assinatura eletrônica pelo celular", "Impressão e PDF", "Download em Word", "Arquivo do escritório organizado por caso"],
     tela: <DocumentoMock />,
   },
   {
@@ -365,10 +365,8 @@ const EM_BREVE = [
   { I: Bot, t: "DireitoGest IA", p: "Assistente que entende o contexto do escritório para apoiar a rotina.", sub: ["IA Executora: ajuda a redigir e organizar", "IA Suporte: tira dúvidas sobre o sistema"], big: true },
   { I: Newspaper, t: "Captura de publicações", p: "Busca das publicações pelo número da OAB, direto para o processo." },
   { I: MessageCircle, t: "Integração com WhatsApp", p: "Conversas com clientes registradas no histórico do atendimento." },
-  { I: Globe, t: "Portal do cliente", p: "O cliente acompanha o próprio processo sem precisar ligar." },
-  { I: FileSignature, t: "Assinatura eletrônica", p: "Contratos e procurações assinados sem imprimir." },
   { I: BarChart3, t: "Jurimetria", p: "Análises sobre resultados, tempos e tendências dos casos." },
-  { I: Puzzle, t: "API, marca própria e controladoria", p: "Para escritórios que precisam integrar sistemas e padronizar o controle.", big: true },
+  { I: Puzzle, t: "API, marca própria e controladoria", p: "Para escritórios que precisam integrar sistemas e padronizar o controle." },
 ]
 
 export function EmBreve() {
@@ -448,7 +446,7 @@ const NIVEIS: { id: IdPlano; nome: string; desc: string; precos: Record<Faixa, n
   {
     id: "escritorio", nome: "Escritório", precos: { 3: 297, 10: 497, 30: 897 },
     desc: "Tudo do Start, com relatórios, mais controle e atendimento ao cliente.",
-    itens: [["Tudo do Start"], ["Relatórios e indicadores"], ["Processos sigilosos"], ["Metas da equipe"], ["Campos personalizados"], ["Portal do cliente", true], ["Integração com WhatsApp", true], ["Assinatura eletrônica", true]],
+    itens: [["Tudo do Start"], ["Relatórios e indicadores"], ["Processos sigilosos"], ["Metas da equipe"], ["Campos personalizados"], ["Portal do cliente"], ["Assinatura eletrônica"], ["Integração com WhatsApp", true]],
   },
   {
     id: "elite", nome: "Elite", precos: { 3: 597, 10: 997, 30: 1697 },
