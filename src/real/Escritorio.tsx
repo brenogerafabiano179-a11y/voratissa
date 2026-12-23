@@ -1,3 +1,4 @@
+import { ListaAssinaturas } from "./Assinaturas"
 import { useMemo, useState } from "react"
 import { Calculator } from "lucide-react"
 import { Badge, Button, Card, Input, PageTitle, SectionHeading, Select, Table, Tabs } from "../components/ui"
@@ -15,8 +16,9 @@ export function Documentos() {
   const [gerar, setGerar] = useState<string | null>(null)
   return <div className="page">
     <PageTitle title="Documentos" subtitle="Arquivos e modelos do escritório" />
-    <Tabs items={["Arquivos", "Modelos"]} active={aba} onChange={setAba} />
+    <Tabs items={["Arquivos", "Modelos", "Assinaturas"]} active={aba} onChange={setAba} />
     {aba === "Arquivos" && <ListaDocumentos embutido />}
+    {aba === "Assinaturas" && <ListaAssinaturas />}
     {aba === "Modelos" && <><PaginaLista embutido titulo="Modelos de documento" tabela="modelos_documento" ordem={{ coluna: "nome", asc: true }} nomeItem="modelo"
       vazio={{ titulo: "Nenhum modelo salvo", texto: "Guarde suas petições, contratos e procurações padrão para reaproveitar." }}
       acoes={<Button onClick={() => setGerar("")}>Gerar documento</Button>}

@@ -1,0 +1,25 @@
+.as-main { padding-top: 40px; }
+.as-seguro { display: inline-flex; align-items: center; gap: 6px; color: #C6CEDB; font-size: 13px; }
+.as-seguro svg { color: #C9A24A; }
+.as-doc { width: 100%; height: 60vh; min-height: 380px; margin-top: 24px; background: #fff; border: 1px solid #E7E4DC; border-radius: 12px; }
+.as-form { margin-top: 24px; background: #fff; border: 1px solid #E7E4DC; border-radius: 14px; padding: 24px; display: grid; gap: 14px; }
+.as-form h2 { display: flex; align-items: center; gap: 8px; margin: 0 !important; }
+.as-form h2 svg { color: #9A7A2E; }
+.as-form label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; color: #0F1B33; }
+.as-form input:not([type=checkbox]), .as-form textarea { font: inherit; font-weight: 400; font-size: 16px; padding: 11px 12px; border: 1px solid #D0D5DD; border-radius: 10px; color: #172033; background: #fff; }
+.as-form input:focus, .as-form textarea:focus { outline: 2px solid #C9A24A; outline-offset: 1px; border-color: #C9A24A; }
+.as-check { display: flex !important; grid-template-columns: none; align-items: flex-start; gap: 10px !important; font-weight: 400 !important; color: #283246 !important; line-height: 1.5; }
+.as-check input { margin-top: 4px; width: 18px; height: 18px; accent-color: #0F1B33; flex: none; }
+.as-botoes { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.as-btn { border: 0; background: #0F1B33; color: #fff; font: 600 15px "Inter", sans-serif; padding: 13px 22px; border-radius: 10px; cursor: pointer; }
+.as-btn:disabled { opacity: .6; cursor: default; }
+.as-btn.perigo { background: #B42318; }
+.as-link { border: 0; background: none; color: #475467; font: 500 14px "Inter", sans-serif; text-decoration: underline; cursor: pointer; }
+.as-erro { margin: 0 !important; color: #B42318; font-size: 14px; }
+.as-nota { margin: 0 !important; font-size: 12.5px; color: #667085; }
+.as-aviso { display: flex; gap: 12px; align-items: flex-start; margin-top: 20px; padding: 16px 18px; border-radius: 12px; background: #FDF0EF; border: 1px solid #F4C7C3; color: #7A271A; }
+.as-aviso.ok { background: #ECFDF3; border-color: #ABEFC6; color: #085D3A; }
+.as-aviso p { margin: 4px 0 0 !important; font-size: 15px; }
+.as-aviso small { display: block; margin-top: 6px; word-break: break-all; font-size: 11.5px; opacity: .85; }
+.as-aviso svg { flex: none; margin-top: 2px; }
+@media (max-width: 640px) { .as-doc { height: 55vh; } .as-form { padding: 18px; } .as-btn { width: 100%; } }

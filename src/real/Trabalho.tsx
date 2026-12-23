@@ -1,3 +1,4 @@
+import { EnviarAssinatura } from "./Assinaturas"
 import { useEffect, useMemo, useState } from "react"
 import { ArrowLeft, CalendarClock, CheckCircle2, ChevronRight, Circle, CircleDollarSign, Clock3, FileWarning, Lock, Pencil, Plus, Scale, UsersRound } from "lucide-react"
 import { Avatar, Badge, Button, Card, EmptyState, PageTitle, SectionHeading, Table, Tabs } from "../components/ui"
@@ -438,6 +439,7 @@ export function ListaDocumentos({ filtro, extras, embutido = false }: { filtro?:
   const { escritorioId, usuarioId } = useEscritorio()
   const [recarga, setRecarga] = useState(0)
   const [enviando, setEnviando] = useState(false)
+  const [assinar, setAssinar] = useState<Linha | null>(null)
   const enviar = async (arquivos: FileList | null) => {
     if (!arquivos?.length) return
     setEnviando(true)
@@ -457,7 +459,7 @@ export function ListaDocumentos({ filtro, extras, embutido = false }: { filtro?:
     window.open(u.signedUrl, "_blank", "noopener")
   }
   const botaoEnvio = <label className="btn btn-secondary" style={{ cursor: "pointer" }}>{enviando ? "Enviando..." : "Enviar arquivos"}<input type="file" multiple hidden onChange={(e) => { enviar(e.target.files); e.target.value = "" }} /></label>
-  return <PaginaLista embutido={embutido} titulo="Documentos" subtitulo="Arquivos do escritório guardados com segurança no Brasil" tabela="documentos" select="*, processo:processos(numero_cnj), cliente:clientes(nome)" filtro={filtro} nomeItem="documento" chaveRecarga={recarga} acoes={botaoEnvio}
+  return <><PaginaLista embutido={embutido} titulo="Documentos" subtitulo="Arquivos do escritório guardados com segurança no Brasil" tabela="documentos" select="*, processo:processos(numero_cnj), cliente:clientes(nome)" filtro={filtro} nomeItem="documento" chaveRecarga={recarga} acoes={botaoEnvio}
     extrasGravar={(v) => ({ ...(extras?.() ?? {}), criado_por: usuarioId, tipo: v.tipo ?? "outro" })}
     vazio={{ titulo: "Nenhum documento", texto: "Envie PDFs, contratos, procurações e provas. Eles ficam organizados por cliente e processo." }}
     colunas={[
@@ -465,7 +467,7 @@ export function ListaDocumentos({ filtro, extras, embutido = false }: { filtro?:
       { rotulo: "Tipo", render: (l) => <Badge tone="neutral">{l.tipo}</Badge> },
       { rotulo: "Vínculo", render: (l) => l.processo?.numero_cnj ?? l.cliente?.nome ?? "—" },
       { rotulo: "Enviado em", render: (l) => dataHora(l.created_at) },
-      { rotulo: "", render: (l) => l.storage_path ? <Button variant="ghost" onClick={(e) => { e.stopPropagation(); abrir(l) }}>Abrir</Button> : l.conteudo_html ? <Button variant="ghost" onClick={(e) => { e.stopPropagation(); abrirParaImprimir(l.nome, l.conteudo_html) }}>Abrir</Button> : null },
+      { rotulo: "", render: (l) => l.storage_path ? <Button variant="ghost" onClick={(e) => { e.stopPropagation(); abrir(l) }}>Abrir</Button> : l.conteudo_html ? <div style={{ display: "flex", gap: 6, justifyContent: "flex-end" }}><Button variant="ghost" onClick={(e) => { e.stopPropagation(); abrirParaImprimir(l.nome, l.conteudo_html) }}>Abrir</Button><Button variant="ghost" onClick={(e) => { e.stopPropagation(); setAssinar(l) }}>Enviar para assinatura</Button></div> : null },
     ]}
     campos={[
       { chave: "nome", rotulo: "Nome do documento", obrigatorio: true, largo: true },
@@ -474,4 +476,6 @@ export function ListaDocumentos({ filtro, extras, embutido = false }: { filtro?:
       ...(extras ? [] : [{ chave: "processo_id", rotulo: "Processo", tipo: "ref", ref: "processos" } as Campo, { chave: "cliente_id", rotulo: "Cliente", tipo: "ref", ref: "clientes" } as Campo]),
       { chave: "visivel_cliente", rotulo: "Visível no portal do cliente", tipo: "sim_nao" },
     ]} />
+    {assinar && <EnviarAssinatura documento={assinar} onFechar={() => setAssinar(null)} />}
+  </>
 }

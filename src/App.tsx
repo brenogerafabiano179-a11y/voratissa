@@ -9,6 +9,7 @@ import { Importar } from "./real/Importar"
 
 const Landing = lazy(() => import("./landing/Landing"))
 const PaginaLegal = lazy(() => import("./legal/PaginaLegal"))
+const PaginaAssinar = lazy(() => import("./assinar/PaginaAssinar"))
 
 function useCaminho() {
   const [caminho, setCaminho] = useState(window.location.pathname)
@@ -38,6 +39,7 @@ export default function App() {
   useEffect(() => { if (sessao && !definirSenha && telaAuth) ir("/app", true) }, [sessao, definirSenha, telaAuth]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Site público: a landing page abre na hora, sem esperar a sessão.
+  if (caminho.startsWith("/assinar/")) return <Suspense fallback={<div style={{ minHeight: "100vh", background: "#FAF7F0" }} />}><PaginaAssinar token={caminho.slice("/assinar/".length)} /></Suspense>
   if (caminho === "/termos" || caminho === "/privacidade") return <Suspense fallback={<div style={{ minHeight: "100vh", background: "#FAF7F0" }} />}><PaginaLegal caminho={caminho} /></Suspense>
   if (publica && !definirSenha) return <Suspense fallback={<div style={{ minHeight: "100vh", background: "#0F1B33" }} />}><Landing logado={Boolean(sessao)} /></Suspense>
   if (carregando) return <CarregandoPage />
