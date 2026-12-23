@@ -62,7 +62,7 @@ export function Header({ logado }: { logado: boolean }) {
       <nav className="lp-nav" aria-label="Seções da página">{NAV.map(([t, h]) => <a key={h} href={h}>{t}</a>)}</nav>
       <div className="lp-head-ctas">
         {logado
-          ? <a className="lp-btn lp-btn-gold lp-btn-sm" href="/app">Ir para o sistema <ArrowRight size={16} /></a>
+          ? <><a className="lp-entrar" href="/app">Ir para o sistema</a><a className="lp-btn lp-btn-gold lp-btn-sm" href={LINKS.cadastro}>Começar grátis</a></>
           : <><a className="lp-entrar" href={LINKS.entrar}>Entrar</a><a className="lp-btn lp-btn-gold lp-btn-sm" href={LINKS.cadastro}>Começar grátis</a></>}
         <button className="lp-burger" aria-label={aberto ? "Fechar menu" : "Abrir menu"} aria-expanded={aberto} aria-controls="lp-menu" onClick={() => setAberto(!aberto)}>
           {aberto ? <X size={20} /> : <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>}
@@ -72,7 +72,7 @@ export function Header({ logado }: { logado: boolean }) {
     <div id="lp-menu" className={`lp-mobile ${aberto ? "open" : ""}`} onClick={() => setAberto(false)}>
       {NAV.map(([t, h]) => <a key={h} href={h} tabIndex={aberto ? 0 : -1}>{t}</a>)}
       {logado
-        ? <a className="lp-btn lp-btn-gold" href="/app" tabIndex={aberto ? 0 : -1}>Ir para o sistema</a>
+        ? <><a className="lp-btn lp-btn-gold" href={LINKS.cadastro} tabIndex={aberto ? 0 : -1}>Começar teste grátis</a><a className="lp-btn lp-btn-line" href="/app" tabIndex={aberto ? 0 : -1}>Ir para o sistema</a></>
         : <><a className="lp-btn lp-btn-gold" href={LINKS.cadastro} tabIndex={aberto ? 0 : -1}>Começar teste grátis</a><a className="lp-btn lp-btn-line" href={LINKS.entrar} tabIndex={aberto ? 0 : -1}>Entrar</a></>}
     </div>
   </header>
@@ -89,10 +89,10 @@ export function Hero({ logado }: { logado: boolean }) {
         <p className="lp-hero-sub">Processos, prazos em dias úteis, documentos prontos em segundos, assinatura eletrônica, portal do cliente e financeiro em uma única plataforma, feita para advogados e escritórios.</p>
         <p className="lp-hero-sub2">Menos planilha, menos susto, mais tempo para advogar. A partir de R$ 97 por mês para até 3 pessoas.</p>
         <div className="lp-hero-ctas">
+          <a className="lp-btn lp-btn-gold" href={LINKS.cadastro}>Começar teste grátis de 7 dias <ArrowRight size={18} /></a>
           {logado
-            ? <a className="lp-btn lp-btn-gold" href="/app">Ir para o sistema <ArrowRight size={18} /></a>
-            : <a className="lp-btn lp-btn-gold" href={LINKS.cadastro}>Começar teste grátis de 7 dias <ArrowRight size={18} /></a>}
-          <a className="lp-btn lp-btn-line" href="#recursos">Conhecer os recursos</a>
+            ? <a className="lp-btn lp-btn-line" href="/app">Ir para o sistema</a>
+            : <a className="lp-btn lp-btn-line" href="#recursos">Conhecer os recursos</a>}
         </div>
         <div className="lp-hero-note">
           <span><Check size={15} />Sem cartão de crédito</span><span><Check size={15} />Sem taxa de ativação</span><span><Check size={15} />Sem fidelidade</span>
@@ -569,7 +569,7 @@ export function CtaFinal({ logado }: { logado: boolean }) {
       <Rv d={80}><h2 id="lp-cta">O próximo prazo já está correndo. <em>Ele está seguro?</em></h2></Rv>
       <Rv d={160}><p>Crie a conta em 1 minuto, importe seus clientes e veja, em 7 dias, o escritório inteiro em um só lugar. Se não fizer diferença, você não paga nada.</p></Rv>
       <Rv d={240}>
-        <a className="lp-btn lp-btn-gold" href={logado ? "/app" : LINKS.cadastro}>{logado ? "Ir para o sistema" : "Começar teste grátis"} <ArrowRight size={18} /></a>
+        <a className="lp-btn lp-btn-gold" href={LINKS.cadastro}>Começar teste grátis <ArrowRight size={18} /></a>
         <small>Sem cartão de crédito · Sem taxa de ativação · Sem fidelidade</small>
       </Rv>
     </div>

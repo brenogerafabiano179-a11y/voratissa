@@ -182,7 +182,7 @@ export function Garantia() {
 /* ------------------------------------------------------------------ */
 
 /** Barra fixa com o botão de teste no celular, depois que o topo sai da tela. */
-export function BarraCta({ logado }: { logado: boolean }) {
+export function BarraCta(_: { logado: boolean }) {
   const [ver, setVer] = useState(false)
   useEffect(() => {
     const f = () => {
@@ -192,7 +192,6 @@ export function BarraCta({ logado }: { logado: boolean }) {
     f(); window.addEventListener("scroll", f, { passive: true })
     return () => window.removeEventListener("scroll", f)
   }, [])
-  if (logado) return null
   return <div className={`lp-sticky ${ver ? "on" : ""}`} aria-hidden={!ver}>
     <div><b>7 dias grátis</b><small>Sem cartão de crédito</small></div>
     <a className="lp-btn lp-btn-gold lp-btn-sm" href={LINKS.cadastro} tabIndex={ver ? 0 : -1}>Começar agora <ArrowRight size={15} /></a>
