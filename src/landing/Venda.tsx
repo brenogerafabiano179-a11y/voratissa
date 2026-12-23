@@ -119,9 +119,9 @@ function Faixa({ rotulo, valor, min, max, passo = 1, sufixo, onChange }: { rotul
 
 export function Calculadora() {
   const [pessoas, setPessoas] = useState(3)
-  const [horas, setHoras] = useState(6)
+  const [horas, setHoras] = useState(5)
   const [hora, setHora] = useState(150)
-  const [poupa, setPoupa] = useState(30)
+  const [poupa, setPoupa] = useState(25)
   const horasMes = pessoas * horas * 4.3 * (poupa / 100)
   const valorMes = horasMes * hora
   const plano = precoPlano(pessoas)

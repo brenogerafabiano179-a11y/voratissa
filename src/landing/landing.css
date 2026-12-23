@@ -594,3 +594,5 @@
 @media (prefers-reduced-motion: reduce) {
   .lp-seal svg, .lp-rot-word { animation: none; }
 }
+.lp-range { display: block; }
+.lp-hero h1 + .lp-hero-sub { margin-top: 26px; }
