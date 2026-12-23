@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
-import { Keyboard, Megaphone, Moon, Sun } from "lucide-react"
+import { Keyboard, Lock, Megaphone, Moon, Sun } from "lucide-react"
+import { NOMES_NIVEL, usePlano } from "../lib/plano"
 import { ShortcutsContent } from "../real/Apoio"
 import { useTheme } from "../theme"
 import { useIdentidade, useSessao } from "../lib/sessao"
@@ -8,7 +9,7 @@ import { Modal } from "./ui"
 import { Bell, Bot, ChevronsLeft, ChevronsRight, Clock3, Command, Menu, Plus, Search, Sparkles } from "lucide-react"
 import { db, mensagemErro, tempoRelativo, type Linha } from "../lib/dados"
 import { Avisos, aviso } from "../real/Base"
-import { navGroups } from "../navigation"
+import { navGroups, RECURSO_DA_ROTA } from "../navigation"
 import { Avatar, Badge, Button, Drawer, IconButton, Input, Toast } from "./ui"
 import { Logo } from "./Logo"
 
@@ -21,6 +22,7 @@ export function AppShell({ route, navigate, children }: { route: string; navigat
   const notify = (message: string) => { setToast(message); window.setTimeout(() => setToast(""), 2500) }
   const go = (to: string) => { navigate(to); setOverlay("none") }
   const eu = useIdentidade()
+  const plano = usePlano()
   const { perfil } = useSessao()
   const encerrar = async () => { setOverlay("none"); await sair() }
   const notifs = useNotificacoes(perfil?.id)
@@ -49,7 +51,18 @@ export function AppShell({ route, navigate, children }: { route: string; navigat
       <nav>
         {navGroups.map((group) => <div className="nav-group" key={group.label}>
           {!collapsed && <span className="nav-label">{group.label}</span>}
-          {group.items.map(([label, path, NavIcon]) => <button title={String(label)} key={String(path)} className={route === path ? "active" : ""} onClick={() => navigate(String(path))}><NavIcon size={19} /><span>{String(label)}</span></button>)}
+          {group.items.map(([label, path, NavIcon]) => {
+            const rec = RECURSO_DA_ROTA[String(path)]
+            const alvo = rec ? plano.planoQueLibera(rec) : null
+            const bloqueado = Boolean(rec && plano.carregado && !plano.tem(rec))
+            const extraNoTeste = Boolean(rec && plano.carregado && plano.emTeste && !plano.contratado?.recursos.includes(rec))
+            const dica = bloqueado ? `${String(label)}: faz parte do plano ${alvo ? NOMES_NIVEL[alvo.nivel] : "superior"}` : extraNoTeste ? `${String(label)}: recurso do plano ${alvo ? NOMES_NIVEL[alvo.nivel] : "superior"}, liberado no teste grátis` : String(label)
+            return <button title={dica} key={String(path)} className={`${route === path ? "active" : ""} ${bloqueado ? "nav-off" : ""}`} onClick={() => navigate(String(path))}>
+              <NavIcon size={19} /><span>{String(label)}</span>
+              {bloqueado && <span className="nav-tag lock"><Lock size={12} /></span>}
+              {!bloqueado && extraNoTeste && alvo && <span className="nav-tag">{NOMES_NIVEL[alvo.nivel]}</span>}
+            </button>
+          })}
         </div>)}
       </nav>
       <div className="sidebar-bottom">

@@ -28,3 +28,6 @@ export const extraRoutes = {
   ajuda: BadgeHelp, ia: Sparkles, login: LockKeyhole, onboarding: Building2, processo: FolderKanban,
   "novo-processo": Gavel, contrato: ReceiptText, captacao: Handshake, api: Activity,
 }
+
+/** Telas do menu que dependem de um recurso do plano. */
+export const RECURSO_DA_ROTA: Record<string, string> = { portal: "portal", atendimento: "whatsapp", relatorios: "bi", jurimetria: "jurimetria" }

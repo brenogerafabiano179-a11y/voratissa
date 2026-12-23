@@ -83,7 +83,14 @@ export function usePlano() {
 /** Mostra o conteúdo só se o plano tiver o recurso; senão, o aviso de upgrade. */
 export function ComRecurso({ recurso, children, navigate, compacto = false }: { recurso: string; children: ReactNode; navigate?: (r: string) => void; compacto?: boolean }) {
   const p = usePlano()
-  if (p.tem(recurso)) return <>{children}</>
+  if (p.tem(recurso)) {
+    const extra = p.carregado && p.emTeste && !p.contratado?.recursos.includes(recurso)
+    const alvo = extra ? p.planoQueLibera(recurso) : null
+    return <>
+      {extra && <div className="aviso-teste-recurso"><Lock size={14} /><span><strong>{NOMES_RECURSO[recurso] ?? recurso}</strong> é do plano {alvo ? NOMES_NIVEL[alvo.nivel] : "superior"} e está liberado durante o seu teste grátis. No plano {p.contratado?.nome ?? "contratado"}, esta tela fica bloqueada.</span>{navigate && <button onClick={() => navigate("plano")}>Ver planos</button>}</div>}
+      {children}
+    </>
+  }
   return <Bloqueado recurso={recurso} navigate={navigate} compacto={compacto} />
 }
 

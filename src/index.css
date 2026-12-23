@@ -540,3 +540,10 @@ i.gold { background: var(--gold); } i.danger { background: var(--danger); } i.in
   .template-grid, .help-grid { grid-template-columns: 1fr 1fr; }
   .integration-grid { grid-template-columns: 1fr 1fr; }
 }
+.nav-group button .nav-tag { margin-left: auto; font-size: 9.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; padding: 3px 6px; border-radius: 5px; background: rgba(201,161,74,.18); color: #e6c983; line-height: 1; }
+.nav-group button .nav-tag.lock { background: transparent; padding: 0; color: #8f9bb0; display: inline-flex; }
+.nav-group button.nav-off { color: #7f8aa0; }
+.aviso-teste-recurso { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 14px; margin-bottom: 16px; border-radius: 10px; background: rgba(201,161,74,.12); border: 1px solid rgba(201,161,74,.35); font-size: 13.5px; }
+.aviso-teste-recurso > svg { color: var(--gold); flex: none; }
+.aviso-teste-recurso > span { flex: 1; min-width: 220px; }
+.aviso-teste-recurso button { border: 1px solid rgba(201,161,74,.5); background: transparent; color: inherit; border-radius: 8px; padding: 6px 12px; font-weight: 600; cursor: pointer; }

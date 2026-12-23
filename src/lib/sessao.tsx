@@ -58,6 +58,19 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
     }
   }, [carregarPerfil])
 
+  // Ao voltar para a aba, busca o perfil de novo: plano e situação podem ter mudado.
+  useEffect(() => {
+    let ultimo = Date.now()
+    const f = () => {
+      if (document.visibilityState !== "visible" || !sessao || Date.now() - ultimo < 20000) return
+      ultimo = Date.now()
+      void carregarPerfil(sessao)
+    }
+    document.addEventListener("visibilitychange", f)
+    window.addEventListener("focus", f)
+    return () => { document.removeEventListener("visibilitychange", f); window.removeEventListener("focus", f) }
+  }, [sessao, carregarPerfil])
+
   const valor: Estado = {
     carregando,
     sessao,
