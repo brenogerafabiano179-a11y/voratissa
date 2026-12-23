@@ -365,7 +365,6 @@ const EM_BREVE = [
   { I: Bot, t: "DireitoGest IA", p: "Assistente que entende o contexto do escritório para apoiar a rotina.", sub: ["IA Executora: ajuda a redigir e organizar", "IA Suporte: tira dúvidas sobre o sistema"], big: true },
   { I: Newspaper, t: "Captura de publicações", p: "Busca das publicações pelo número da OAB, direto para o processo." },
   { I: MessageCircle, t: "Integração com WhatsApp", p: "Conversas com clientes registradas no histórico do atendimento." },
-  { I: BarChart3, t: "Jurimetria", p: "Análises sobre resultados, tempos e tendências dos casos." },
   { I: Puzzle, t: "API, marca própria e controladoria", p: "Para escritórios que precisam integrar sistemas e padronizar o controle." },
 ]
 
@@ -451,7 +450,7 @@ const NIVEIS: { id: IdPlano; nome: string; desc: string; precos: Record<Faixa, n
   {
     id: "elite", nome: "Elite", precos: { 3: 597, 10: 997, 30: 1697 },
     desc: "Todos os recursos da plataforma, para quem precisa de controle total.",
-    itens: [["Tudo do Escritório"], ["Processos ilimitados"], ["O dobro de armazenamento e de ações de IA"], ["Fluxos automáticos"], ["Jurimetria", true], ["API para integrações", true], ["Marca própria", true], ["Controladoria jurídica", true]],
+    itens: [["Tudo do Escritório"], ["Processos ilimitados"], ["O dobro de armazenamento e de ações de IA"], ["Fluxos automáticos"], ["Jurimetria"], ["API para integrações", true], ["Marca própria", true], ["Controladoria jurídica", true]],
   },
 ]
 const real = (v: number) => v.toLocaleString("pt-BR", { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 })

@@ -190,6 +190,11 @@ export const ARTIGOS: Artigo[] = [
     rota: "relatorios", rotuloRota: "Abrir Relatórios",
   },
   {
+    id: "jurimetria", categoria: "ferramentas", titulo: "Jurimetria do escritório",
+    texto: ["A Jurimetria mostra a taxa de êxito, os acordos e o tempo médio até o fim dos processos, por área, tipo de ação, vara e comarca e advogado responsável, com base nos processos do próprio escritório.", "Para alimentar os números, registre o resultado na ficha do processo quando houver decisão. A data de encerramento é preenchida sozinha ao encerrar ou arquivar. Disponível no plano Elite."],
+    rota: "jurimetria", rotuloRota: "Abrir Jurimetria",
+  },
+  {
     id: "conhecimento", categoria: "ferramentas", titulo: "Banco de teses e jurisprudências",
     texto: ["Em Conhecimento, guarde as teses do escritório (com fundamento e argumentação) e as jurisprudências úteis (com tribunal, referência e ementa), para reaproveitar nas próximas peças."],
     rota: "conhecimento", rotuloRota: "Abrir Conhecimento",

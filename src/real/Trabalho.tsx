@@ -98,6 +98,8 @@ export const camposProcesso: Campo[] = [
   { chave: "responsavel_id", rotulo: "Responsável", tipo: "ref", ref: "usuarios" },
   { chave: "risco", rotulo: "Risco", tipo: "lista", opcoes: rotulos.risco },
   { chave: "status", rotulo: "Situação", tipo: "lista", opcoes: rotulos.statusProcesso, padrao: "ativo" },
+  { chave: "resultado", rotulo: "Resultado (quando houver decisão)", tipo: "lista", opcoes: rotulos.resultado },
+  { chave: "encerrado_em", rotulo: "Data de encerramento", tipo: "data", dica: "Preenchida sozinha ao encerrar ou arquivar" },
   { chave: "sigiloso", rotulo: "Processo sigiloso (só a equipe vinculada vê)", tipo: "sim_nao" },
 ]
 

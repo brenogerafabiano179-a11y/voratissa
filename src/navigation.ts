@@ -3,6 +3,7 @@ import {
   ChartNoAxesCombined, CircleUserRound, FileText, FolderKanban, Gavel, Handshake, House,
   Landmark, LayoutGrid, LockKeyhole, MessageCircle, Plug, ReceiptText, Scale, Settings,
   ShieldCheck, Sparkles, UsersRound, WalletCards, Gavel as GavelIcon, MapPin, Mic, Coins, BookOpen,
+  Gauge,
 } from "lucide-react"
 
 export const navGroups = [
@@ -15,7 +16,7 @@ export const navGroups = [
   ]},
   { label: "Escritório", items: [
     ["Documentos", "documentos", FileText], ["Financeiro", "financeiro", Banknote], ["Valores judiciais", "valores", Coins], ["Cálculos", "calculos", Calculator],
-    ["Relatórios e BI", "relatorios", ChartNoAxesCombined], ["Jurídico Empresarial", "empresarial", BriefcaseBusiness], ["Conhecimento", "conhecimento", BookOpen],
+    ["Relatórios e BI", "relatorios", ChartNoAxesCombined], ["Jurimetria", "jurimetria", Gauge], ["Jurídico Empresarial", "empresarial", BriefcaseBusiness], ["Conhecimento", "conhecimento", BookOpen],
   ]},
   { label: "Administração", items: [
     ["Equipe", "equipe", UsersRound], ["Segurança e LGPD", "seguranca", ShieldCheck], ["Integrações", "integracoes", Plug],

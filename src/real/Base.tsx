@@ -283,6 +283,7 @@ export function EmAtivacao({ titulo, texto, acao }: { titulo: string; texto: str
 
 export const rotulos = {
   statusProcesso: [["ativo", "Ativo"], ["suspenso", "Suspenso"], ["arquivado", "Arquivado"], ["encerrado", "Encerrado"]] as [string, string][],
+  resultado: [["procedente", "Procedente (ganho)"], ["parcialmente_procedente", "Parcialmente procedente"], ["acordo", "Acordo"], ["improcedente", "Improcedente (perdido)"], ["extinto", "Extinto sem julgamento"], ["outro", "Outro"]] as [string, string][],
   tipoProcesso: [["judicial", "Judicial"], ["administrativo", "Administrativo"], ["consultivo", "Consultivo"]] as [string, string][],
   polo: [["ativo", "Autor (polo ativo)"], ["passivo", "Réu (polo passivo)"], ["terceiro", "Terceiro"], ["interessado", "Interessado"]] as [string, string][],
   risco: [["provavel", "Provável"], ["possivel", "Possível"], ["remoto", "Remoto"]] as [string, string][],

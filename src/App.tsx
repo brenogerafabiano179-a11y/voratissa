@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from "react"
 import { AppShell } from "./components/AppShell"
 import { ErroTela } from "./components/ErroTela"
+import { Jurimetria } from "./real/Jurimetria"
 import { AuthPage, OnboardingPage } from "./pages/AuthPages"
 import { CarregandoPage, DefinirSenhaPage, SemAcessoPage } from "./pages/AuthScreens"
 import { useSessao } from "./lib/sessao"
@@ -75,6 +76,7 @@ export default function App() {
       case "valores": return <ValoresJudiciais />
       case "calculos": return <Calculos />
       case "relatorios": return <Relatorios navigate={setRoute} />
+      case "jurimetria": return <Jurimetria navigate={setRoute} />
       case "empresarial": return <Empresarial navigate={setRoute} />
       case "conhecimento": return <Conhecimento />
       case "audiencias": return <Audiencias navigate={setRoute} />
